@@ -56,6 +56,44 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    .brand-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 360px;
+    }
+
+    .brand-logo-box {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #23334D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-logo-fallback {
+      display: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--gold-400);
+      letter-spacing: 0.04em;
+    }
+
     .eyebrow {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 11px;
@@ -323,6 +361,10 @@
       .econodata-widget {
         padding: 12px;
       }
+      .brand-logo-box {
+        width: 48px;
+        height: 48px;
+      }
       canvas#inflationCanvas {
         height: 340px;
       }
@@ -431,10 +473,21 @@
 <body>
   <div class="econodata-widget" id="econodataInflationWidget">
     <div class="widget-header">
-      <div>
-        <div class="eyebrow">Econodata • Lima Metropolitana</div>
-        <h2 class="widget-title" id="chartHeading">Variación % Anual del IPC Lima Metropolitana</h2>
-        <p class="widget-subtitle" id="chartSubheading">Base Diciembre 2021 = 100 • Fuente directa: ipc_lm.csv</p>
+      <div class="brand-title-group">
+        <div class="brand-logo-box">
+          <img
+            src="./LOGO.png"
+            alt="Logo Econodata - Economía, datos y desarrollo"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+          />
+          <span class="brand-logo-fallback">ED</span>
+        </div>
+        <div>
+          <div class="eyebrow">ECONODATA - EDD • LIMA METROPOLITANA</div>
+          <h2 class="widget-title" id="chartHeading">Variación % Anual del IPC Lima Metropolitana</h2>
+          <p class="widget-subtitle" id="chartSubheading">Base Diciembre 2021 = 100</p>
+        </div>
       </div>
 
       <div class="controls-top">
@@ -456,8 +509,7 @@
 
     <div class="status-bar">
       <div class="status-source">
-        <span class="badge-live status-loading" id="dataStatusBadge">Cargando CSV…</span>
-        <span id="dataStatusText">Solicitando ./ipc_lm.csv…</span>
+        <span id="dataStatusText">Actualizando datos…</span>
       </div>
       <div class="readout-strip" id="activeReadout">
         <span class="readout-item">Mes: <strong id="roDate">—</strong></span>
@@ -504,7 +556,7 @@
     <div class="range-slider-wrap">
       <div class="range-slider-labels">
         <span id="sliderStartLabel">Inicio: —</span>
-        <span id="sliderCountLabel">Esperando ipc_lm.csv…</span>
+        <span id="sliderCountLabel">Cargando serie…</span>
         <span id="sliderEndLabel">Fin: —</span>
       </div>
       <div class="dual-range">
@@ -655,7 +707,6 @@
     const rangeStart = document.getElementById("rangeStart");
     const rangeEnd = document.getElementById("rangeEnd");
     const btnRef25 = document.getElementById("btnRef25");
-    const statusBadge = document.getElementById("dataStatusBadge");
     const statusText = document.getElementById("dataStatusText");
 
     function setControlsEnabled(enabled) {
@@ -672,8 +723,6 @@
     }
 
     function setStatus(mode, badgeLabel, msg) {
-      statusBadge.className = `badge-live status-${mode}`;
-      statusBadge.textContent = badgeLabel;
       statusText.textContent = msg;
     }
 
@@ -872,7 +921,7 @@
         ctx.font = "600 13px 'Inter', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const msg = state.errorMessage || "Cargando datos desde ipc_lm.csv…";
+        const msg = state.errorMessage || "Cargando serie…";
         ctx.fillText(msg, width / 2, height / 2);
         chartLayout = null;
         ctx.restore();
@@ -1073,178 +1122,3 @@
           if (tx + tw > padLeft + plotW) tx = padLeft + plotW - tw;
           if (tx < padLeft) tx = padLeft;
           if (ty < padTop) ty = focusPt.y + 12;
-
-          ctx.fillStyle = "#16294A";
-          ctx.strokeStyle = "#C69F54";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(tx, ty, tw, th, 6);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#FFFFFF";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(tagText, tx + tw / 2, ty + th / 2 + 0.5);
-        }
-      }
-
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(padLeft, padTop, plotW, plotH);
-
-      chartLayout = { padLeft, plotW, n, points };
-      ctx.restore();
-    }
-
-    function handlePointerMove(evt) {
-      if (!state.loaded || !chartLayout || state.records.length === 0) return;
-      const rect = canvas.getBoundingClientRect();
-      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-      const pxX = clientX - rect.left;
-      const pxY = clientY - rect.top;
-
-      const { padLeft, plotW, n } = chartLayout;
-      if (pxX < padLeft || pxX > padLeft + plotW || n <= 0) {
-        state.hoverIdx = null;
-        hideTooltip();
-        renderChart();
-        return;
-      }
-
-      const relIdx = Math.floor(((pxX - padLeft) / plotW) * n);
-      const clampedRel = Math.max(0, Math.min(n - 1, relIdx));
-      const globalIdx = state.startIdx + clampedRel;
-
-      state.hoverIdx = globalIdx;
-      renderChart();
-      showTooltipAt(globalIdx, pxX, pxY);
-    }
-
-    function handlePointerLeave() {
-      state.hoverIdx = null;
-      hideTooltip();
-      if (state.loaded && state.records.length > 0) {
-        updateReadout(state.records[state.endIdx]);
-      }
-      renderChart();
-    }
-
-    canvas.addEventListener("mousemove", handlePointerMove);
-    canvas.addEventListener("mouseleave", handlePointerLeave);
-    canvas.addEventListener("touchstart", handlePointerMove, { passive: true });
-    canvas.addEventListener("touchmove", handlePointerMove, { passive: true });
-
-    canvas.addEventListener("wheel", (evt) => {
-      if (!state.loaded || state.records.length === 0) return;
-      evt.preventDefault();
-      const span = state.endIdx - state.startIdx;
-      const delta = evt.deltaY < 0 ? -Math.max(1, Math.round(span * 0.15)) : Math.max(1, Math.round(span * 0.15));
-      setWindow(state.startIdx - delta, state.endIdx + delta);
-    }, { passive: false });
-
-    document.querySelectorAll(".seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.metric = btn.dataset.metric;
-        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        updateTitles();
-        renderChart();
-      });
-    });
-
-    btnRef25.addEventListener("click", () => {
-      state.showRef25 = !state.showRef25;
-      btnRef25.classList.toggle("active", state.showRef25);
-      btnRef25.setAttribute("aria-pressed", String(state.showRef25));
-      renderChart();
-    });
-
-    document.querySelectorAll(".preset-group .mini-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
-    });
-
-    document.getElementById("btnZoomIn").addEventListener("click", () => {
-      const span = state.endIdx - state.startIdx;
-      if (span <= 3) return;
-      const step = Math.max(1, Math.floor(span * 0.2));
-      setWindow(state.startIdx + step, state.endIdx - step);
-    });
-
-    document.getElementById("btnZoomOut").addEventListener("click", () => {
-      const span = state.endIdx - state.startIdx;
-      const step = Math.max(1, Math.ceil(span * 0.25));
-      setWindow(state.startIdx - step, state.endIdx + step);
-    });
-
-    document.getElementById("btnResetZoom").addEventListener("click", () => {
-      applyPreset("2023-2026");
-    });
-
-    selStart.addEventListener("change", () => {
-      setWindow(Number(selStart.value), Number(selEnd.value));
-    });
-
-    selEnd.addEventListener("change", () => {
-      setWindow(Number(selStart.value), Number(selEnd.value));
-    });
-
-    rangeStart.addEventListener("input", () => {
-      const s = Number(rangeStart.value);
-      const e = Math.max(s + 2, Number(rangeEnd.value));
-      setWindow(s, Math.min(state.records.length - 1, e));
-    });
-
-    rangeEnd.addEventListener("input", () => {
-      const e = Number(rangeEnd.value);
-      const s = Math.min(e - 2, Number(rangeStart.value));
-      setWindow(Math.max(0, s), e);
-    });
-
-    window.addEventListener("resize", () => renderChart());
-
-    async function loadCsvOnly() {
-      setControlsEnabled(false);
-      setStatus("loading", "Cargando CSV…", "Solicitando ./ipc_lm.csv…");
-      renderChart();
-
-      try {
-        const url = `${CSV_URL}?v=${Date.now()}`;
-        const resp = await fetch(url, { cache: "no-store" });
-        if (!resp.ok) {
-          throw new Error(`No se pudo cargar ipc_lm.csv (HTTP ${resp.status})`);
-        }
-        const text = await resp.text();
-        const parsed = parseInflationCsv(text);
-        if (!parsed.length) {
-          throw new Error("El archivo ipc_lm.csv no contiene filas válidas de Año, Mes e Índice.");
-        }
-
-        state.records = parsed;
-        state.loaded = true;
-        state.errorMessage = "";
-        setControlsEnabled(true);
-        populateSelectors();
-        applyPreset("2023-2026");
-
-        const last = parsed[parsed.length - 1];
-        setStatus(
-          "live",
-          "CSV en vivo",
-          `ipc_lm.csv (${parsed.length} meses • Último dato: ${last.fullDate})`
-        );
-      } catch (err) {
-        state.records = [];
-        state.loaded = false;
-        state.errorMessage = err && err.message ? err.message : "Error al cargar ipc_lm.csv";
-        setControlsEnabled(false);
-        updateReadout(null);
-        setStatus("error", "Error de CSV", state.errorMessage);
-        renderChart();
-      }
-    }
-
-    loadCsvOnly();
-  </script>
-</body>
-</html>
