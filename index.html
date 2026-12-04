@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IPC Lima Metropolitana — Econodata - Economía, Datos y Desarrollo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap)" rel="stylesheet" />
   <style>
     :root {
       --navy-950: #08101E;
@@ -76,6 +76,12 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-logo-box:hover {
+      border-color: var(--gold-300);
+      transform: translateY(-1px);
+      transition: border-color 0.16s ease, transform 0.14s ease;
     }
 
     .brand-logo-img {
@@ -468,13 +474,42 @@
     .widget-footer strong {
       color: #E2E8F0;
     }
+
+    .widget-cta-note {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(8, 16, 30, 0.55);
+      border: 1px solid rgba(198, 159, 84, 0.18);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #CBD5E1;
+      line-height: 1.5;
+    }
+
+    .widget-cta-note a {
+      color: var(--gold-400);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .widget-cta-note a:hover {
+      color: var(--gold-300);
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
   <div class="econodata-widget" id="econodataInflationWidget">
     <div class="widget-header">
       <div class="brand-title-group">
-        <div class="brand-logo-box">
+        <a
+          href="[https://www.econodataed.com](https://www.econodataed.com)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="brand-logo-box"
+          title="Ir a [www.econodataed.com](https://www.econodataed.com)"
+          aria-label="Ir a [www.econodataed.com](https://www.econodataed.com)"
+        >
           <img
             src="./LOGO.png"
             alt="Logo Econodata - Economía, datos y desarrollo"
@@ -482,7 +517,7 @@
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
           />
           <span class="brand-logo-fallback">ED</span>
-        </div>
+        </a>
         <div>
           <div class="eyebrow">ECONODATA - EDD • LIMA METROPOLITANA</div>
           <h2 class="widget-title" id="chartHeading">Variación % Anual del IPC Lima Metropolitana</h2>
@@ -501,7 +536,7 @@
           <span>Ref. 2.5%</span>
         </button>
 
-        <a class="download-btn" href="https://econodataedd.com/wp-content/uploads/2026/12/nt_inflacion.pdf" target="_blank" rel="noopener noreferrer">
+        <a class="download-btn" href="[https://econodataedd.com/wp-content/uploads/2026/12/nt_inflacion.pdf](https://econodataedd.com/wp-content/uploads/2026/12/nt_inflacion.pdf)" target="_blank" rel="noopener noreferrer">
           <span>Descargar Nota Técnica</span>
         </a>
       </div>
@@ -572,6 +607,10 @@
     <div class="widget-footer">
       <div>Fuente: Instituto Nacional de Estadística e Informática (INEI) | <strong>Elaboración: Econodata - Economía, Datos y Desarrollo</strong></div>
       <div>Rueda del ratón para zoom • Arrastra o desliza los selectores de fecha</div>
+    </div>
+
+    <div class="widget-cta-note">
+      Visita <a href="[https://www.econodataed.com](https://www.econodataed.com)" target="_blank" rel="noopener noreferrer">[www.econodataed.com](https://www.econodataed.com)</a> para acceder a más análisis y datos, o escríbenos a <a href="mailto:contacto@econodataedd.com">contacto@econodataedd.com</a>.
     </div>
   </div>
 
