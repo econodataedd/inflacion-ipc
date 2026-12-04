@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPC Lima Metropolitana — Econodata - Economía, Datos y Desarrollo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #08101E;
+      --navy-900: #0F1D35;
+      --navy-800: #16294A;
+      --navy-700: #203862;
+      --navy-600: #5A6D87;
+      --gold-500: #C69F54;
+      --gold-400: #D8B673;
+      --gold-300: #E6CB94;
+      --border-soft: rgba(198, 159, 84, 0.24);
+      --border-strong: rgba(198, 159, 84, 0.45);
+      --text-main: #F8FAFC;
+      --text-muted: #9FB0C7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--navy-900);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .econodata-widget {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px;
+      background: linear-gradient(180deg, #0F1D35 0%, #0B1527 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .widget-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .eyebrow {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-400);
+      margin-bottom: 4px;
+    }
+
+    .widget-title {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(19px, 2.6vw, 26px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .widget-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--navy-950);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .seg-btn.active {
+      background: var(--gold-500);
+      color: var(--navy-950);
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-soft);
+      background: var(--navy-800);
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--gold-400);
+      color: #FFFFFF;
+    }
+
+    .toggle-btn.active {
+      border-color: var(--gold-500);
+      background: rgba(198, 159, 84, 0.16);
+      color: var(--gold-300);
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: var(--gold-500);
+      color: var(--navy-950);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--gold-400);
+      transform: translateY(-1px);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(8, 16, 30, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .status-source {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(198, 159, 84, 0.14);
+      color: var(--gold-300);
+      border: 1px solid rgba(198, 159, 84, 0.32);
+    }
+
+    .badge-live.status-loading {
+      background: rgba(148, 163, 184, 0.14);
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .badge-live.status-fallback {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .readout-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .readout-item strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .readout-item.gold strong {
+      color: var(--gold-400);
+    }
+
+    .zoom-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(22, 41, 74, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+    }
+
+    .preset-group, .zoom-actions, .date-selectors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--navy-950);
+      color: #CBD5E1;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--gold-400);
+      color: #FFFFFF;
+    }
+
+    .mini-btn.active {
+      background: var(--gold-500);
+      border-color: var(--gold-500);
+      color: var(--navy-950);
+    }
+
+    .date-selectors label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .date-selectors select {
+      background: var(--navy-950);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .chart-stage {
+      position: relative;
+      margin-top: 12px;
+      background: var(--navy-950);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    canvas#inflationCanvas {
+      display: block;
+      width: 100%;
+      height: 430px;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    @media (max-width: 640px) {
+      .econodata-widget {
+        padding: 12px;
+      }
+      canvas#inflationCanvas {
+        height: 340px;
+      }
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      pointer-events: none;
+      z-index: 20;
+      min-width: 215px;
+      max-width: 260px;
+      background: rgba(15, 29, 53, 0.96);
+      border: 1px solid var(--gold-500);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tt-date {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-400);
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 12px;
+      margin: 4px 0;
+      color: #CBD5E1;
+    }
+
+    .tt-row strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: #FFFFFF;
+      font-size: 12.5px;
+    }
+
+    .tt-row.highlight strong {
+      color: var(--gold-400);
+    }
+
+    .range-slider-wrap {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(8, 16, 30, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .range-slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .dual-range {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .dual-range input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold-500);
+      cursor: pointer;
+    }
+
+    .widget-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .widget-footer strong {
+      color: #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+  <div class="econodata-widget" id="econodataInflationWidget">
+    <div class="widget-header">
+      <div>
+        <div class="eyebrow">Econodata • Lima Metropolitana</div>
+        <h2 class="widget-title" id="chartHeading">Variación % Anual del IPC Lima Metropolitana: 2023–2026</h2>
+        <p class="widget-subtitle" id="chartSubheading">Base Diciembre 2021 = 100 • Pasa el cursor o toca un mes para ver el detalle</p>
+      </div>
+
+      <div class="controls-top">
+        <div class="segmented" role="group" aria-label="Indicador">
+          <button type="button" class="seg-btn active" data-metric="annual">Variación Anual %</button>
+          <button type="button" class="seg-btn" data-metric="monthly">Variación Mensual %</button>
+          <button type="button" class="seg-btn" data-metric="index">Índice IPC</button>
+        </div>
+
+        <button type="button" class="toggle-btn active" id="btnRef25" aria-pressed="true">
+          <span>Ref. 2.5%</span>
+        </button>
+
+        <a class="download-btn" href="https://econodataedd.com/wp-content/uploads/2026/12/nt_inflacion.pdf" target="_blank" rel="noopener noreferrer">
+          <span>Descargar Nota Técnica</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-source">
+        <span class="badge-live status-loading" id="dataStatusBadge">Sincronizando CSV…</span>
+        <span id="dataStatusText">Leyendo ipc_lm.csv…</span>
+      </div>
+      <div class="readout-strip" id="activeReadout">
+        <span class="readout-item">Mes: <strong id="roDate">—</strong></span>
+        <span class="readout-item gold">Anual: <strong id="roAnnual">—</strong></span>
+        <span class="readout-item">Mensual: <strong id="roMonthly">—</strong></span>
+        <span class="readout-item">Índice: <strong id="roIndex">—</strong></span>
+      </div>
+    </div>
+
+    <div class="zoom-toolbar">
+      <div class="preset-group">
+        <button type="button" class="mini-btn active" data-preset="2023-2026">2023–2026</button>
+        <button type="button" class="mini-btn" data-preset="24m">Últimos 24M</button>
+        <button type="button" class="mini-btn" data-preset="12m">Últimos 12M</button>
+        <button type="button" class="mini-btn" data-preset="since2021">Desde 2021</button>
+        <button type="button" class="mini-btn" data-preset="all">Todo 1994–2026</button>
+      </div>
+
+      <div class="zoom-actions">
+        <button type="button" class="mini-btn" id="btnZoomIn" title="Acercar período">Acercar +</button>
+        <button type="button" class="mini-btn" id="btnZoomOut" title="Alejar período">Alejar −</button>
+        <button type="button" class="mini-btn" id="btnResetZoom" title="Restablecer ventana">Restablecer</button>
+      </div>
+
+      <div class="date-selectors">
+        <label for="selStart">Desde:</label>
+        <select id="selStart"></select>
+        <label for="selEnd">Hasta:</label>
+        <select id="selEnd"></select>
+      </div>
+    </div>
+
+    <div class="chart-stage">
+      <div class="chart-tooltip" id="chartTooltip">
+        <div class="tt-date" id="ttDate"></div>
+        <div class="tt-row highlight"><span>Variación Anual:</span><strong id="ttAnnual"></strong></div>
+        <div class="tt-row"><span>Variación Mensual:</span><strong id="ttMonthly"></strong></div>
+        <div class="tt-row"><span>Variación Acumulada:</span><strong id="ttAccumulated"></strong></div>
+        <div class="tt-row"><span>Índice (Base Dic.21=100):</span><strong id="ttIndex"></strong></div>
+      </div>
+      <canvas id="inflationCanvas"></canvas>
+    </div>
+
+    <div class="range-slider-wrap">
+      <div class="range-slider-labels">
+        <span id="sliderStartLabel">Inicio: Ene 23</span>
+        <span id="sliderCountLabel">Ventana: 47 meses</span>
+        <span id="sliderEndLabel">Fin: Nov 26</span>
+      </div>
+      <div class="dual-range">
+        <div>
+          <input type="range" id="rangeStart" min="0" max="1" value="0" aria-label="Ajustar fecha de inicio" />
+        </div>
+        <div>
+          <input type="range" id="rangeEnd" min="0" max="1" value="1" aria-label="Ajustar fecha de fin" />
+        </div>
+      </div>
+    </div>
+
+    <div class="widget-footer">
+      <div>Fuente: Instituto Nacional de Estadística e Informática (INEI) | <strong>Elaboración: Econodata - Economía, Datos y Desarrollo</strong></div>
+      <div>Rueda del ratón para zoom • Arrastra o desliza los selectores de fecha</div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_RECORDS = [{"year": 1994, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 94", "fullDate": "Enero 1994", "index": 33.42, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 94", "fullDate": "Febrero 1994", "index": 34.02, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 94", "fullDate": "Marzo 1994", "index": 34.82, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 94", "fullDate": "Abril 1994", "index": 35.35, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 94", "fullDate": "Mayo 1994", "index": 35.61, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 94", "fullDate": "Junio 1994", "index": 36.01, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 94", "fullDate": "Julio 1994", "index": 36.33, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 94", "fullDate": "Agosto 1994", "index": 36.89, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 94", "fullDate": "Setiembre 1994", "index": 37.08, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 94", "fullDate": "Octubre 1994", "index": 37.19, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 94", "fullDate": "Noviembre 1994", "index": 37.64, "monthly": null, "accumulated": null, "annual": null}, {"year": 1994, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 94", "fullDate": "Diciembre 1994", "index": 37.86, "monthly": null, "accumulated": null, "annual": null}, {"year": 1995, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 95", "fullDate": "Enero 1995", "index": 38.0, "monthly": 0.37, "accumulated": 0.37, "annual": 13.72}, {"year": 1995, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 95", "fullDate": "Febrero 1995", "index": 38.43, "monthly": 1.14, "accumulated": 1.51, "annual": 12.96}, {"year": 1995, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 95", "fullDate": "Marzo 1995", "index": 38.96, "monthly": 1.37, "accumulated": 2.91, "annual": 11.91}, {"year": 1995, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 95", "fullDate": "Abril 1995", "index": 39.34, "monthly": 0.98, "accumulated": 3.92, "annual": 11.29}, {"year": 1995, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 95", "fullDate": "Mayo 1995", "index": 39.67, "monthly": 0.83, "accumulated": 4.79, "annual": 11.42}, {"year": 1995, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 95", "fullDate": "Junio 1995", "index": 39.99, "monthly": 0.81, "accumulated": 5.63, "annual": 11.06}, {"year": 1995, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 95", "fullDate": "Julio 1995", "index": 40.22, "monthly": 0.57, "accumulated": 6.24, "annual": 10.7}, {"year": 1995, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 95", "fullDate": "Agosto 1995", "index": 40.64, "monthly": 1.04, "accumulated": 7.34, "annual": 10.16}, {"year": 1995, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 95", "fullDate": "Setiembre 1995", "index": 40.8, "monthly": 0.39, "accumulated": 7.76, "annual": 10.03}, {"year": 1995, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 95", "fullDate": "Octubre 1995", "index": 41.01, "monthly": 0.51, "accumulated": 8.31, "annual": 10.27}, {"year": 1995, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 95", "fullDate": "Noviembre 1995", "index": 41.52, "monthly": 1.24, "accumulated": 9.65, "annual": 10.3}, {"year": 1995, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 95", "fullDate": "Diciembre 1995", "index": 41.73, "monthly": 0.52, "accumulated": 10.23, "annual": 10.23}, {"year": 1996, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 96", "fullDate": "Enero 1996", "index": 42.25, "monthly": 1.24, "accumulated": 1.24, "annual": 11.18}, {"year": 1996, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 96", "fullDate": "Febrero 1996", "index": 42.9, "monthly": 1.53, "accumulated": 2.8, "annual": 11.62}, {"year": 1996, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 96", "fullDate": "Marzo 1996", "index": 43.49, "monthly": 1.38, "accumulated": 4.21, "annual": 11.63}, {"year": 1996, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 96", "fullDate": "Abril 1996", "index": 43.87, "monthly": 0.87, "accumulated": 5.12, "annual": 11.5}, {"year": 1996, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 96", "fullDate": "Mayo 1996", "index": 44.19, "monthly": 0.73, "accumulated": 5.89, "annual": 11.39}, {"year": 1996, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 96", "fullDate": "Junio 1996", "index": 44.4, "monthly": 0.47, "accumulated": 6.38, "annual": 11.01}, {"year": 1996, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 96", "fullDate": "Julio 1996", "index": 45.01, "monthly": 1.37, "accumulated": 7.84, "annual": 11.89}, {"year": 1996, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 96", "fullDate": "Agosto 1996", "index": 45.42, "monthly": 0.92, "accumulated": 8.84, "annual": 11.77}, {"year": 1996, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 96", "fullDate": "Setiembre 1996", "index": 45.57, "monthly": 0.32, "accumulated": 9.19, "annual": 11.69}, {"year": 1996, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 96", "fullDate": "Octubre 1996", "index": 45.9, "monthly": 0.73, "accumulated": 9.99, "annual": 11.94}, {"year": 1996, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 96", "fullDate": "Noviembre 1996", "index": 46.12, "monthly": 0.47, "accumulated": 10.51, "annual": 11.09}, {"year": 1996, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 96", "fullDate": "Diciembre 1996", "index": 46.67, "monthly": 1.21, "accumulated": 11.84, "annual": 11.84}, {"year": 1997, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 97", "fullDate": "Enero 1997", "index": 46.9, "monthly": 0.48, "accumulated": 0.48, "annual": 11.0}, {"year": 1997, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 97", "fullDate": "Febrero 1997", "index": 46.94, "monthly": 0.09, "accumulated": 0.57, "annual": 9.42}, {"year": 1997, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 97", "fullDate": "Marzo 1997", "index": 47.54, "monthly": 1.27, "accumulated": 1.85, "annual": 9.3}, {"year": 1997, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 97", "fullDate": "Abril 1997", "index": 47.72, "monthly": 0.39, "accumulated": 2.25, "annual": 8.78}, {"year": 1997, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 97", "fullDate": "Mayo 1997", "index": 48.08, "monthly": 0.76, "accumulated": 3.02, "annual": 8.81}, {"year": 1997, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 97", "fullDate": "Junio 1997", "index": 48.61, "monthly": 1.09, "accumulated": 4.14, "annual": 9.48}, {"year": 1997, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 97", "fullDate": "Julio 1997", "index": 49.01, "monthly": 0.83, "accumulated": 5.0, "annual": 8.89}, {"year": 1997, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 97", "fullDate": "Agosto 1997", "index": 49.12, "monthly": 0.23, "accumulated": 5.24, "annual": 8.14}, {"year": 1997, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 97", "fullDate": "Setiembre 1997", "index": 49.26, "monthly": 0.29, "accumulated": 5.55, "annual": 8.11}, {"year": 1997, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 97", "fullDate": "Octubre 1997", "index": 49.34, "monthly": 0.15, "accumulated": 5.71, "annual": 7.48}, {"year": 1997, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 97", "fullDate": "Noviembre 1997", "index": 49.38, "monthly": 0.08, "accumulated": 5.79, "annual": 7.06}, {"year": 1997, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 97", "fullDate": "Diciembre 1997", "index": 49.69, "monthly": 0.64, "accumulated": 6.46, "annual": 6.46}, {"year": 1998, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 98", "fullDate": "Enero 1998", "index": 50.14, "monthly": 0.91, "accumulated": 0.91, "annual": 6.91}, {"year": 1998, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 98", "fullDate": "Febrero 1998", "index": 50.76, "monthly": 1.23, "accumulated": 2.15, "annual": 8.14}, {"year": 1998, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 98", "fullDate": "Marzo 1998", "index": 51.43, "monthly": 1.32, "accumulated": 3.5, "annual": 8.19}, {"year": 1998, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 98", "fullDate": "Abril 1998", "index": 51.74, "monthly": 0.61, "accumulated": 4.13, "annual": 8.43}, {"year": 1998, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 98", "fullDate": "Mayo 1998", "index": 52.05, "monthly": 0.59, "accumulated": 4.75, "annual": 8.25}, {"year": 1998, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 98", "fullDate": "Junio 1998", "index": 52.33, "monthly": 0.53, "accumulated": 5.31, "annual": 7.66}, {"year": 1998, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 98", "fullDate": "Julio 1998", "index": 52.66, "monthly": 0.63, "accumulated": 5.97, "annual": 7.44}, {"year": 1998, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 98", "fullDate": "Agosto 1998", "index": 52.8, "monthly": 0.26, "accumulated": 6.25, "annual": 7.48}, {"year": 1998, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 98", "fullDate": "Setiembre 1998", "index": 52.51, "monthly": -0.54, "accumulated": 5.68, "annual": 6.59}, {"year": 1998, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 98", "fullDate": "Octubre 1998", "index": 52.34, "monthly": -0.33, "accumulated": 5.32, "annual": 6.08}, {"year": 1998, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 98", "fullDate": "Noviembre 1998", "index": 52.35, "monthly": 0.03, "accumulated": 5.35, "annual": 6.03}, {"year": 1998, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 98", "fullDate": "Diciembre 1998", "index": 52.68, "monthly": 0.62, "accumulated": 6.01, "annual": 6.01}, {"year": 1999, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 99", "fullDate": "Enero 1999", "index": 52.68, "monthly": 0.01, "accumulated": 0.01, "annual": 5.07}, {"year": 1999, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 99", "fullDate": "Febrero 1999", "index": 52.85, "monthly": 0.31, "accumulated": 0.33, "annual": 4.11}, {"year": 1999, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 99", "fullDate": "Marzo 1999", "index": 53.17, "monthly": 0.61, "accumulated": 0.94, "annual": 3.39}, {"year": 1999, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 99", "fullDate": "Abril 1999", "index": 53.49, "monthly": 0.59, "accumulated": 1.54, "annual": 3.37}, {"year": 1999, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 99", "fullDate": "Mayo 1999", "index": 53.74, "monthly": 0.47, "accumulated": 2.02, "annual": 3.24}, {"year": 1999, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 99", "fullDate": "Junio 1999", "index": 53.84, "monthly": 0.18, "accumulated": 2.2, "annual": 2.88}, {"year": 1999, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 99", "fullDate": "Julio 1999", "index": 53.98, "monthly": 0.26, "accumulated": 2.47, "annual": 2.51}, {"year": 1999, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 99", "fullDate": "Agosto 1999", "index": 54.07, "monthly": 0.17, "accumulated": 2.64, "annual": 2.41}, {"year": 1999, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 99", "fullDate": "Setiembre 1999", "index": 54.32, "monthly": 0.46, "accumulated": 3.12, "annual": 3.44}, {"year": 1999, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 99", "fullDate": "Octubre 1999", "index": 54.25, "monthly": -0.12, "accumulated": 2.99, "annual": 3.66}, {"year": 1999, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 99", "fullDate": "Noviembre 1999", "index": 54.4, "monthly": 0.28, "accumulated": 3.28, "annual": 3.92}, {"year": 1999, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 99", "fullDate": "Diciembre 1999", "index": 54.64, "monthly": 0.43, "accumulated": 3.73, "annual": 3.73}, {"year": 2000, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 00", "fullDate": "Enero 2000", "index": 54.68, "monthly": 0.07, "accumulated": 0.07, "annual": 3.78}, {"year": 2000, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 00", "fullDate": "Febrero 2000", "index": 54.94, "monthly": 0.48, "accumulated": 0.55, "annual": 3.95}, {"year": 2000, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 00", "fullDate": "Marzo 2000", "index": 55.24, "monthly": 0.54, "accumulated": 1.09, "annual": 3.88}, {"year": 2000, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 00", "fullDate": "Abril 2000", "index": 55.52, "monthly": 0.51, "accumulated": 1.61, "annual": 3.8}, {"year": 2000, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 00", "fullDate": "Mayo 2000", "index": 55.53, "monthly": 0.02, "accumulated": 1.63, "annual": 3.33}, {"year": 2000, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 00", "fullDate": "Junio 2000", "index": 55.56, "monthly": 0.06, "accumulated": 1.69, "annual": 3.21}, {"year": 2000, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 00", "fullDate": "Julio 2000", "index": 55.85, "monthly": 0.52, "accumulated": 2.22, "annual": 3.47}, {"year": 2000, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 00", "fullDate": "Agosto 2000", "index": 56.11, "monthly": 0.47, "accumulated": 2.7, "annual": 3.78}, {"year": 2000, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 00", "fullDate": "Setiembre 2000", "index": 56.43, "monthly": 0.56, "accumulated": 3.27, "annual": 3.88}, {"year": 2000, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 00", "fullDate": "Octubre 2000", "index": 56.56, "monthly": 0.23, "accumulated": 3.51, "annual": 4.25}, {"year": 2000, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 00", "fullDate": "Noviembre 2000", "index": 56.59, "monthly": 0.06, "accumulated": 3.57, "annual": 4.02}, {"year": 2000, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 00", "fullDate": "Diciembre 2000", "index": 56.68, "monthly": 0.15, "accumulated": 3.73, "annual": 3.73}, {"year": 2001, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 01", "fullDate": "Enero 2001", "index": 56.79, "monthly": 0.19, "accumulated": 0.19, "annual": 3.86}, {"year": 2001, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 01", "fullDate": "Febrero 2001", "index": 56.93, "monthly": 0.25, "accumulated": 0.43, "annual": 3.61}, {"year": 2001, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 01", "fullDate": "Marzo 2001", "index": 57.21, "monthly": 0.51, "accumulated": 0.94, "annual": 3.58}, {"year": 2001, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 01", "fullDate": "Abril 2001", "index": 56.98, "monthly": -0.42, "accumulated": 0.52, "annual": 2.62}, {"year": 2001, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 01", "fullDate": "Mayo 2001", "index": 56.99, "monthly": 0.02, "accumulated": 0.55, "annual": 2.63}, {"year": 2001, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 01", "fullDate": "Junio 2001", "index": 56.96, "monthly": -0.06, "accumulated": 0.49, "annual": 2.51}, {"year": 2001, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 01", "fullDate": "Julio 2001", "index": 57.06, "monthly": 0.17, "accumulated": 0.66, "annual": 2.16}, {"year": 2001, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 01", "fullDate": "Agosto 2001", "index": 56.88, "monthly": -0.3, "accumulated": 0.36, "annual": 1.37}, {"year": 2001, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 01", "fullDate": "Setiembre 2001", "index": 56.92, "monthly": 0.06, "accumulated": 0.42, "annual": 0.87}, {"year": 2001, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 01", "fullDate": "Octubre 2001", "index": 56.94, "monthly": 0.04, "accumulated": 0.46, "annual": 0.68}, {"year": 2001, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 01", "fullDate": "Noviembre 2001", "index": 56.66, "monthly": -0.49, "accumulated": -0.04, "annual": 0.12}, {"year": 2001, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 01", "fullDate": "Diciembre 2001", "index": 56.61, "monthly": -0.09, "accumulated": -0.13, "annual": -0.13}, {"year": 2002, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 02", "fullDate": "Enero 2002", "index": 56.31, "monthly": -0.52, "accumulated": -0.52, "annual": -0.83}, {"year": 2002, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 02", "fullDate": "Febrero 2002", "index": 56.29, "monthly": -0.04, "accumulated": -0.56, "annual": -1.11}, {"year": 2002, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 02", "fullDate": "Marzo 2002", "index": 56.59, "monthly": 0.54, "accumulated": -0.02, "annual": -1.08}, {"year": 2002, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 02", "fullDate": "Abril 2002", "index": 57.01, "monthly": 0.73, "accumulated": 0.71, "annual": 0.05}, {"year": 2002, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 02", "fullDate": "Mayo 2002", "index": 57.09, "monthly": 0.14, "accumulated": 0.85, "annual": 0.17}, {"year": 2002, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 02", "fullDate": "Junio 2002", "index": 56.96, "monthly": -0.23, "accumulated": 0.62, "annual": 0.0}, {"year": 2002, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 02", "fullDate": "Julio 2002", "index": 56.98, "monthly": 0.03, "accumulated": 0.65, "annual": -0.14}, {"year": 2002, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 02", "fullDate": "Agosto 2002", "index": 57.03, "monthly": 0.1, "accumulated": 0.75, "annual": 0.26}, {"year": 2002, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 02", "fullDate": "Setiembre 2002", "index": 57.3, "monthly": 0.47, "accumulated": 1.23, "annual": 0.68}, {"year": 2002, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 02", "fullDate": "Octubre 2002", "index": 57.71, "monthly": 0.72, "accumulated": 1.96, "annual": 1.36}, {"year": 2002, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 02", "fullDate": "Noviembre 2002", "index": 57.48, "monthly": -0.4, "accumulated": 1.55, "annual": 1.46}, {"year": 2002, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 02", "fullDate": "Diciembre 2002", "index": 57.47, "monthly": -0.03, "accumulated": 1.52, "annual": 1.52}, {"year": 2003, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 03", "fullDate": "Enero 2003", "index": 57.6, "monthly": 0.23, "accumulated": 0.23, "annual": 2.28}, {"year": 2003, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 03", "fullDate": "Febrero 2003", "index": 57.87, "monthly": 0.47, "accumulated": 0.7, "annual": 2.8}, {"year": 2003, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 03", "fullDate": "Marzo 2003", "index": 58.52, "monthly": 1.12, "accumulated": 1.83, "annual": 3.39}, {"year": 2003, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 03", "fullDate": "Abril 2003", "index": 58.49, "monthly": -0.05, "accumulated": 1.78, "annual": 2.59}, {"year": 2003, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 03", "fullDate": "Mayo 2003", "index": 58.47, "monthly": -0.03, "accumulated": 1.74, "annual": 2.42}, {"year": 2003, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 03", "fullDate": "Junio 2003", "index": 58.19, "monthly": -0.47, "accumulated": 1.26, "annual": 2.17}, {"year": 2003, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 03", "fullDate": "Julio 2003", "index": 58.1, "monthly": -0.15, "accumulated": 1.11, "annual": 1.98}, {"year": 2003, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 03", "fullDate": "Agosto 2003", "index": 58.11, "monthly": 0.01, "accumulated": 1.12, "annual": 1.89}, {"year": 2003, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 03", "fullDate": "Setiembre 2003", "index": 58.44, "monthly": 0.56, "accumulated": 1.69, "annual": 1.98}, {"year": 2003, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 03", "fullDate": "Octubre 2003", "index": 58.46, "monthly": 0.05, "accumulated": 1.74, "annual": 1.3}, {"year": 2003, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 03", "fullDate": "Noviembre 2003", "index": 58.56, "monthly": 0.17, "accumulated": 1.91, "annual": 1.88}, {"year": 2003, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 03", "fullDate": "Diciembre 2003", "index": 58.89, "monthly": 0.56, "accumulated": 2.48, "annual": 2.48}, {"year": 2004, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 04", "fullDate": "Enero 2004", "index": 59.21, "monthly": 0.54, "accumulated": 0.54, "annual": 2.8}, {"year": 2004, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 04", "fullDate": "Febrero 2004", "index": 59.85, "monthly": 1.09, "accumulated": 1.63, "annual": 3.43}, {"year": 2004, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 04", "fullDate": "Marzo 2004", "index": 60.13, "monthly": 0.46, "accumulated": 2.1, "annual": 2.76}, {"year": 2004, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 04", "fullDate": "Abril 2004", "index": 60.11, "monthly": -0.02, "accumulated": 2.07, "annual": 2.78}, {"year": 2004, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 04", "fullDate": "Mayo 2004", "index": 60.33, "monthly": 0.35, "accumulated": 2.44, "annual": 3.18}, {"year": 2004, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 04", "fullDate": "Junio 2004", "index": 60.67, "monthly": 0.56, "accumulated": 3.01, "annual": 4.26}, {"year": 2004, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 04", "fullDate": "Julio 2004", "index": 60.78, "monthly": 0.19, "accumulated": 3.21, "annual": 4.61}, {"year": 2004, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 04", "fullDate": "Agosto 2004", "index": 60.78, "monthly": -0.01, "accumulated": 3.2, "annual": 4.59}, {"year": 2004, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 04", "fullDate": "Setiembre 2004", "index": 60.79, "monthly": 0.02, "accumulated": 3.22, "annual": 4.03}, {"year": 2004, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 04", "fullDate": "Octubre 2004", "index": 60.77, "monthly": -0.02, "accumulated": 3.19, "annual": 3.95}, {"year": 2004, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 04", "fullDate": "Noviembre 2004", "index": 60.95, "monthly": 0.29, "accumulated": 3.49, "annual": 4.07}, {"year": 2004, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 04", "fullDate": "Diciembre 2004", "index": 60.94, "monthly": -0.01, "accumulated": 3.48, "annual": 3.48}, {"year": 2005, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 05", "fullDate": "Enero 2005", "index": 61.0, "monthly": 0.1, "accumulated": 0.1, "annual": 3.03}, {"year": 2005, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 05", "fullDate": "Febrero 2005", "index": 60.86, "monthly": -0.23, "accumulated": -0.13, "annual": 1.68}, {"year": 2005, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 05", "fullDate": "Marzo 2005", "index": 61.26, "monthly": 0.65, "accumulated": 0.51, "annual": 1.88}, {"year": 2005, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 05", "fullDate": "Abril 2005", "index": 61.33, "monthly": 0.12, "accumulated": 0.63, "annual": 2.02}, {"year": 2005, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 05", "fullDate": "Mayo 2005", "index": 61.41, "monthly": 0.13, "accumulated": 0.76, "annual": 1.79}, {"year": 2005, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 05", "fullDate": "Junio 2005", "index": 61.57, "monthly": 0.26, "accumulated": 1.03, "annual": 1.49}, {"year": 2005, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 05", "fullDate": "Julio 2005", "index": 61.63, "monthly": 0.1, "accumulated": 1.13, "annual": 1.4}, {"year": 2005, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 05", "fullDate": "Agosto 2005", "index": 61.52, "monthly": -0.18, "accumulated": 0.95, "annual": 1.22}, {"year": 2005, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 05", "fullDate": "Setiembre 2005", "index": 61.46, "monthly": -0.09, "accumulated": 0.86, "annual": 1.11}, {"year": 2005, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 05", "fullDate": "Octubre 2005", "index": 61.55, "monthly": 0.14, "accumulated": 1.0, "annual": 1.28}, {"year": 2005, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 05", "fullDate": "Noviembre 2005", "index": 61.6, "monthly": 0.07, "accumulated": 1.07, "annual": 1.06}, {"year": 2005, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 05", "fullDate": "Diciembre 2005", "index": 61.85, "monthly": 0.42, "accumulated": 1.49, "annual": 1.49}, {"year": 2006, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 06", "fullDate": "Enero 2006", "index": 62.16, "monthly": 0.5, "accumulated": 0.5, "annual": 1.9}, {"year": 2006, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 06", "fullDate": "Febrero 2006", "index": 62.5, "monthly": 0.55, "accumulated": 1.05, "annual": 2.7}, {"year": 2006, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 06", "fullDate": "Marzo 2006", "index": 62.79, "monthly": 0.46, "accumulated": 1.51, "annual": 2.5}, {"year": 2006, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 06", "fullDate": "Abril 2006", "index": 63.11, "monthly": 0.51, "accumulated": 2.03, "annual": 2.9}, {"year": 2006, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 06", "fullDate": "Mayo 2006", "index": 62.78, "monthly": -0.53, "accumulated": 1.49, "annual": 2.23}, {"year": 2006, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 06", "fullDate": "Junio 2006", "index": 62.69, "monthly": -0.13, "accumulated": 1.36, "annual": 1.83}, {"year": 2006, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 06", "fullDate": "Julio 2006", "index": 62.59, "monthly": -0.17, "accumulated": 1.18, "annual": 1.55}, {"year": 2006, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 06", "fullDate": "Agosto 2006", "index": 62.67, "monthly": 0.14, "accumulated": 1.33, "annual": 1.87}, {"year": 2006, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 06", "fullDate": "Setiembre 2006", "index": 62.69, "monthly": 0.03, "accumulated": 1.35, "annual": 1.99}, {"year": 2006, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 06", "fullDate": "Octubre 2006", "index": 62.72, "monthly": 0.04, "accumulated": 1.4, "annual": 1.89}, {"year": 2006, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 06", "fullDate": "Noviembre 2006", "index": 62.54, "monthly": -0.28, "accumulated": 1.11, "annual": 1.54}, {"year": 2006, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 06", "fullDate": "Diciembre 2006", "index": 62.56, "monthly": 0.03, "accumulated": 1.14, "annual": 1.14}, {"year": 2007, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 07", "fullDate": "Enero 2007", "index": 62.56, "monthly": 0.01, "accumulated": 0.01, "annual": 0.64}, {"year": 2007, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 07", "fullDate": "Febrero 2007", "index": 62.73, "monthly": 0.26, "accumulated": 0.27, "annual": 0.36}, {"year": 2007, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 07", "fullDate": "Marzo 2007", "index": 62.94, "monthly": 0.35, "accumulated": 0.62, "annual": 0.25}, {"year": 2007, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 07", "fullDate": "Abril 2007", "index": 63.06, "monthly": 0.18, "accumulated": 0.8, "annual": -0.08}, {"year": 2007, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 07", "fullDate": "Mayo 2007", "index": 63.37, "monthly": 0.49, "accumulated": 1.29, "annual": 0.94}, {"year": 2007, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 07", "fullDate": "Junio 2007", "index": 63.66, "monthly": 0.47, "accumulated": 1.77, "annual": 1.55}, {"year": 2007, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 07", "fullDate": "Julio 2007", "index": 63.97, "monthly": 0.48, "accumulated": 2.25, "annual": 2.21}, {"year": 2007, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 07", "fullDate": "Agosto 2007", "index": 64.05, "monthly": 0.14, "accumulated": 2.39, "annual": 2.2}, {"year": 2007, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 07", "fullDate": "Setiembre 2007", "index": 64.45, "monthly": 0.61, "accumulated": 3.02, "annual": 2.8}, {"year": 2007, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 07", "fullDate": "Octubre 2007", "index": 64.65, "monthly": 0.31, "accumulated": 3.34, "annual": 3.08}, {"year": 2007, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 07", "fullDate": "Noviembre 2007", "index": 64.72, "monthly": 0.11, "accumulated": 3.46, "annual": 3.49}, {"year": 2007, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 07", "fullDate": "Diciembre 2007", "index": 65.01, "monthly": 0.45, "accumulated": 3.93, "annual": 3.93}, {"year": 2008, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 08", "fullDate": "Enero 2008", "index": 65.16, "monthly": 0.22, "accumulated": 0.22, "annual": 4.15}, {"year": 2008, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 08", "fullDate": "Febrero 2008", "index": 65.75, "monthly": 0.91, "accumulated": 1.13, "annual": 4.82}, {"year": 2008, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 08", "fullDate": "Marzo 2008", "index": 66.43, "monthly": 1.04, "accumulated": 2.18, "annual": 5.55}, {"year": 2008, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 08", "fullDate": "Abril 2008", "index": 66.54, "monthly": 0.15, "accumulated": 2.34, "annual": 5.52}, {"year": 2008, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 08", "fullDate": "Mayo 2008", "index": 66.78, "monthly": 0.37, "accumulated": 2.72, "annual": 5.39}, {"year": 2008, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 08", "fullDate": "Junio 2008", "index": 67.3, "monthly": 0.77, "accumulated": 3.51, "annual": 5.71}, {"year": 2008, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 08", "fullDate": "Julio 2008", "index": 67.67, "monthly": 0.56, "accumulated": 4.09, "annual": 5.79}, {"year": 2008, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 08", "fullDate": "Agosto 2008", "index": 68.07, "monthly": 0.59, "accumulated": 4.7, "annual": 6.27}, {"year": 2008, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 08", "fullDate": "Setiembre 2008", "index": 68.46, "monthly": 0.57, "accumulated": 5.29, "annual": 6.22}, {"year": 2008, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 08", "fullDate": "Octubre 2008", "index": 68.88, "monthly": 0.61, "accumulated": 5.94, "annual": 6.54}, {"year": 2008, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 08", "fullDate": "Noviembre 2008", "index": 69.09, "monthly": 0.31, "accumulated": 6.27, "annual": 6.75}, {"year": 2008, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 08", "fullDate": "Diciembre 2008", "index": 69.34, "monthly": 0.36, "accumulated": 6.65, "annual": 6.65}, {"year": 2009, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 09", "fullDate": "Enero 2009", "index": 69.41, "monthly": 0.11, "accumulated": 0.11, "annual": 6.53}, {"year": 2009, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 09", "fullDate": "Febrero 2009", "index": 69.36, "monthly": -0.07, "accumulated": 0.03, "annual": 5.49}, {"year": 2009, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 09", "fullDate": "Marzo 2009", "index": 69.61, "monthly": 0.36, "accumulated": 0.39, "annual": 4.78}, {"year": 2009, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 09", "fullDate": "Abril 2009", "index": 69.62, "monthly": 0.02, "accumulated": 0.41, "annual": 4.64}, {"year": 2009, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 09", "fullDate": "Mayo 2009", "index": 69.59, "monthly": -0.04, "accumulated": 0.37, "annual": 4.21}, {"year": 2009, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 09", "fullDate": "Junio 2009", "index": 69.36, "monthly": -0.34, "accumulated": 0.03, "annual": 3.06}, {"year": 2009, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 09", "fullDate": "Julio 2009", "index": 69.49, "monthly": 0.19, "accumulated": 0.21, "annual": 2.68}, {"year": 2009, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 09", "fullDate": "Agosto 2009", "index": 69.34, "monthly": -0.21, "accumulated": 0.01, "annual": 1.87}, {"year": 2009, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 09", "fullDate": "Setiembre 2009", "index": 69.28, "monthly": -0.09, "accumulated": -0.08, "annual": 1.2}, {"year": 2009, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 09", "fullDate": "Octubre 2009", "index": 69.37, "monthly": 0.12, "accumulated": 0.04, "annual": 0.71}, {"year": 2009, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 09", "fullDate": "Noviembre 2009", "index": 69.29, "monthly": -0.11, "accumulated": -0.07, "annual": 0.29}, {"year": 2009, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 09", "fullDate": "Diciembre 2009", "index": 69.51, "monthly": 0.32, "accumulated": 0.25, "annual": 0.25}, {"year": 2010, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 10", "fullDate": "Enero 2010", "index": 69.71, "monthly": 0.3, "accumulated": 0.3, "annual": 0.44}, {"year": 2010, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 10", "fullDate": "Febrero 2010", "index": 69.94, "monthly": 0.32, "accumulated": 0.62, "annual": 0.84}, {"year": 2010, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 10", "fullDate": "Marzo 2010", "index": 70.13, "monthly": 0.28, "accumulated": 0.9, "annual": 0.76}, {"year": 2010, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 10", "fullDate": "Abril 2010", "index": 70.15, "monthly": 0.03, "accumulated": 0.93, "annual": 0.76}, {"year": 2010, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 10", "fullDate": "Mayo 2010", "index": 70.32, "monthly": 0.24, "accumulated": 1.17, "annual": 1.04}, {"year": 2010, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 10", "fullDate": "Junio 2010", "index": 70.5, "monthly": 0.25, "accumulated": 1.42, "annual": 1.64}, {"year": 2010, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 10", "fullDate": "Julio 2010", "index": 70.75, "monthly": 0.36, "accumulated": 1.79, "annual": 1.82}, {"year": 2010, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 10", "fullDate": "Agosto 2010", "index": 70.94, "monthly": 0.27, "accumulated": 2.06, "annual": 2.31}, {"year": 2010, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 10", "fullDate": "Setiembre 2010", "index": 70.92, "monthly": -0.03, "accumulated": 2.03, "annual": 2.37}, {"year": 2010, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 10", "fullDate": "Octubre 2010", "index": 70.82, "monthly": -0.14, "accumulated": 1.89, "annual": 2.1}, {"year": 2010, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 10", "fullDate": "Noviembre 2010", "index": 70.82, "monthly": 0.01, "accumulated": 1.89, "annual": 2.22}, {"year": 2010, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 10", "fullDate": "Diciembre 2010", "index": 70.95, "monthly": 0.18, "accumulated": 2.08, "annual": 2.08}, {"year": 2011, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 11", "fullDate": "Enero 2011", "index": 71.23, "monthly": 0.39, "accumulated": 0.39, "annual": 2.17}, {"year": 2011, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 11", "fullDate": "Febrero 2011", "index": 71.5, "monthly": 0.38, "accumulated": 0.77, "annual": 2.23}, {"year": 2011, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 11", "fullDate": "Marzo 2011", "index": 72.0, "monthly": 0.7, "accumulated": 1.48, "annual": 2.66}, {"year": 2011, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 11", "fullDate": "Abril 2011", "index": 72.49, "monthly": 0.68, "accumulated": 2.17, "annual": 3.34}, {"year": 2011, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 11", "fullDate": "Mayo 2011", "index": 72.48, "monthly": -0.02, "accumulated": 2.15, "annual": 3.07}, {"year": 2011, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 11", "fullDate": "Junio 2011", "index": 72.55, "monthly": 0.1, "accumulated": 2.25, "annual": 2.91}, {"year": 2011, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 11", "fullDate": "Julio 2011", "index": 73.12, "monthly": 0.79, "accumulated": 3.06, "annual": 3.35}, {"year": 2011, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 11", "fullDate": "Agosto 2011", "index": 73.32, "monthly": 0.27, "accumulated": 3.33, "annual": 3.35}, {"year": 2011, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 11", "fullDate": "Setiembre 2011", "index": 73.56, "monthly": 0.33, "accumulated": 3.68, "annual": 3.73}, {"year": 2011, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 11", "fullDate": "Octubre 2011", "index": 73.79, "monthly": 0.31, "accumulated": 4.01, "annual": 4.2}, {"year": 2011, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 11", "fullDate": "Noviembre 2011", "index": 74.11, "monthly": 0.43, "accumulated": 4.46, "annual": 4.64}, {"year": 2011, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 11", "fullDate": "Diciembre 2011", "index": 74.31, "monthly": 0.27, "accumulated": 4.74, "annual": 4.74}, {"year": 2012, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 12", "fullDate": "Enero 2012", "index": 74.24, "monthly": -0.1, "accumulated": -0.1, "annual": 4.23}, {"year": 2012, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 12", "fullDate": "Febrero 2012", "index": 74.48, "monthly": 0.32, "accumulated": 0.22, "annual": 4.17}, {"year": 2012, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 12", "fullDate": "Marzo 2012", "index": 75.05, "monthly": 0.77, "accumulated": 0.99, "annual": 4.23}, {"year": 2012, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 12", "fullDate": "Abril 2012", "index": 75.45, "monthly": 0.53, "accumulated": 1.53, "annual": 4.08}, {"year": 2012, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 12", "fullDate": "Mayo 2012", "index": 75.48, "monthly": 0.04, "accumulated": 1.57, "annual": 4.14}, {"year": 2012, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 12", "fullDate": "Junio 2012", "index": 75.45, "monthly": -0.04, "accumulated": 1.53, "annual": 4.0}, {"year": 2012, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 12", "fullDate": "Julio 2012", "index": 75.52, "monthly": 0.09, "accumulated": 1.62, "annual": 3.28}, {"year": 2012, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 12", "fullDate": "Agosto 2012", "index": 75.9, "monthly": 0.51, "accumulated": 2.14, "annual": 3.53}, {"year": 2012, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 12", "fullDate": "Setiembre 2012", "index": 76.31, "monthly": 0.54, "accumulated": 2.69, "annual": 3.74}, {"year": 2012, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 12", "fullDate": "Octubre 2012", "index": 76.19, "monthly": -0.16, "accumulated": 2.53, "annual": 3.25}, {"year": 2012, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 12", "fullDate": "Noviembre 2012", "index": 76.09, "monthly": -0.14, "accumulated": 2.38, "annual": 2.66}, {"year": 2012, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 12", "fullDate": "Diciembre 2012", "index": 76.28, "monthly": 0.26, "accumulated": 2.65, "annual": 2.65}, {"year": 2013, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 13", "fullDate": "Enero 2013", "index": 76.37, "monthly": 0.12, "accumulated": 0.12, "annual": 2.87}, {"year": 2013, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 13", "fullDate": "Febrero 2013", "index": 76.3, "monthly": -0.09, "accumulated": 0.03, "annual": 2.45}, {"year": 2013, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 13", "fullDate": "Marzo 2013", "index": 76.99, "monthly": 0.91, "accumulated": 0.93, "annual": 2.59}, {"year": 2013, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 13", "fullDate": "Abril 2013", "index": 77.19, "monthly": 0.25, "accumulated": 1.19, "annual": 2.31}, {"year": 2013, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 13", "fullDate": "Mayo 2013", "index": 77.34, "monthly": 0.19, "accumulated": 1.39, "annual": 2.46}, {"year": 2013, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 13", "fullDate": "Junio 2013", "index": 77.54, "monthly": 0.26, "accumulated": 1.65, "annual": 2.77}, {"year": 2013, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 13", "fullDate": "Julio 2013", "index": 77.97, "monthly": 0.55, "accumulated": 2.21, "annual": 3.24}, {"year": 2013, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 13", "fullDate": "Agosto 2013", "index": 78.39, "monthly": 0.54, "accumulated": 2.76, "annual": 3.28}, {"year": 2013, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 13", "fullDate": "Setiembre 2013", "index": 78.47, "monthly": 0.11, "accumulated": 2.87, "annual": 2.83}, {"year": 2013, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 13", "fullDate": "Octubre 2013", "index": 78.5, "monthly": 0.04, "accumulated": 2.91, "annual": 3.04}, {"year": 2013, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 13", "fullDate": "Noviembre 2013", "index": 78.33, "monthly": -0.22, "accumulated": 2.69, "annual": 2.96}, {"year": 2013, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 13", "fullDate": "Diciembre 2013", "index": 78.46, "monthly": 0.17, "accumulated": 2.86, "annual": 2.86}, {"year": 2014, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 14", "fullDate": "Enero 2014", "index": 78.71, "monthly": 0.32, "accumulated": 0.32, "annual": 3.07}, {"year": 2014, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 14", "fullDate": "Febrero 2014", "index": 79.19, "monthly": 0.6, "accumulated": 0.92, "annual": 3.78}, {"year": 2014, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 14", "fullDate": "Marzo 2014", "index": 79.6, "monthly": 0.52, "accumulated": 1.44, "annual": 3.38}, {"year": 2014, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 14", "fullDate": "Abril 2014", "index": 79.91, "monthly": 0.39, "accumulated": 1.84, "annual": 3.52}, {"year": 2014, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 14", "fullDate": "Mayo 2014", "index": 80.09, "monthly": 0.23, "accumulated": 2.07, "annual": 3.56}, {"year": 2014, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 14", "fullDate": "Junio 2014", "index": 80.22, "monthly": 0.16, "accumulated": 2.23, "annual": 3.45}, {"year": 2014, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 14", "fullDate": "Julio 2014", "index": 80.56, "monthly": 0.43, "accumulated": 2.68, "annual": 3.33}, {"year": 2014, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 14", "fullDate": "Agosto 2014", "index": 80.49, "monthly": -0.09, "accumulated": 2.59, "annual": 2.69}, {"year": 2014, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 14", "fullDate": "Setiembre 2014", "index": 80.62, "monthly": 0.16, "accumulated": 2.75, "annual": 2.74}, {"year": 2014, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 14", "fullDate": "Octubre 2014", "index": 80.93, "monthly": 0.38, "accumulated": 3.14, "annual": 3.09}, {"year": 2014, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 14", "fullDate": "Noviembre 2014", "index": 80.81, "monthly": -0.15, "accumulated": 2.99, "annual": 3.16}, {"year": 2014, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 14", "fullDate": "Diciembre 2014", "index": 80.99, "monthly": 0.23, "accumulated": 3.22, "annual": 3.22}, {"year": 2015, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 15", "fullDate": "Enero 2015", "index": 81.13, "monthly": 0.17, "accumulated": 0.17, "annual": 3.07}, {"year": 2015, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 15", "fullDate": "Febrero 2015", "index": 81.38, "monthly": 0.3, "accumulated": 0.47, "annual": 2.77}, {"year": 2015, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 15", "fullDate": "Marzo 2015", "index": 82.0, "monthly": 0.76, "accumulated": 1.24, "annual": 3.02}, {"year": 2015, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 15", "fullDate": "Abril 2015", "index": 82.32, "monthly": 0.39, "accumulated": 1.64, "annual": 3.02}, {"year": 2015, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 15", "fullDate": "Mayo 2015", "index": 82.78, "monthly": 0.56, "accumulated": 2.21, "annual": 3.37}, {"year": 2015, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 15", "fullDate": "Junio 2015", "index": 83.06, "monthly": 0.33, "accumulated": 2.55, "annual": 3.54}, {"year": 2015, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 15", "fullDate": "Julio 2015", "index": 83.43, "monthly": 0.45, "accumulated": 3.01, "annual": 3.56}, {"year": 2015, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 15", "fullDate": "Agosto 2015", "index": 83.75, "monthly": 0.38, "accumulated": 3.4, "annual": 4.04}, {"year": 2015, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 15", "fullDate": "Setiembre 2015", "index": 83.77, "monthly": 0.03, "accumulated": 3.43, "annual": 3.9}, {"year": 2015, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 15", "fullDate": "Octubre 2015", "index": 83.89, "monthly": 0.14, "accumulated": 3.58, "annual": 3.66}, {"year": 2015, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 15", "fullDate": "Noviembre 2015", "index": 84.18, "monthly": 0.34, "accumulated": 3.93, "annual": 4.17}, {"year": 2015, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 15", "fullDate": "Diciembre 2015", "index": 84.56, "monthly": 0.45, "accumulated": 4.4, "annual": 4.4}, {"year": 2016, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 16", "fullDate": "Enero 2016", "index": 84.87, "monthly": 0.37, "accumulated": 0.37, "annual": 4.61}, {"year": 2016, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 16", "fullDate": "Febrero 2016", "index": 85.02, "monthly": 0.17, "accumulated": 0.55, "annual": 4.47}, {"year": 2016, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 16", "fullDate": "Marzo 2016", "index": 85.53, "monthly": 0.6, "accumulated": 1.15, "annual": 4.3}, {"year": 2016, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 16", "fullDate": "Abril 2016", "index": 85.54, "monthly": 0.01, "accumulated": 1.16, "annual": 3.91}, {"year": 2016, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 16", "fullDate": "Mayo 2016", "index": 85.72, "monthly": 0.21, "accumulated": 1.37, "annual": 3.54}, {"year": 2016, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 16", "fullDate": "Junio 2016", "index": 85.84, "monthly": 0.14, "accumulated": 1.51, "annual": 3.34}, {"year": 2016, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 16", "fullDate": "Julio 2016", "index": 85.91, "monthly": 0.08, "accumulated": 1.6, "annual": 2.96}, {"year": 2016, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 16", "fullDate": "Agosto 2016", "index": 86.21, "monthly": 0.36, "accumulated": 1.96, "annual": 2.94}, {"year": 2016, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 16", "fullDate": "Setiembre 2016", "index": 86.39, "monthly": 0.21, "accumulated": 2.17, "annual": 3.13}, {"year": 2016, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 16", "fullDate": "Octubre 2016", "index": 86.75, "monthly": 0.41, "accumulated": 2.59, "annual": 3.41}, {"year": 2016, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 16", "fullDate": "Noviembre 2016", "index": 87.0, "monthly": 0.29, "accumulated": 2.89, "annual": 3.35}, {"year": 2016, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 16", "fullDate": "Diciembre 2016", "index": 87.29, "monthly": 0.33, "accumulated": 3.23, "annual": 3.23}, {"year": 2017, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 17", "fullDate": "Enero 2017", "index": 87.5, "monthly": 0.24, "accumulated": 0.24, "annual": 3.1}, {"year": 2017, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 17", "fullDate": "Febrero 2017", "index": 87.78, "monthly": 0.32, "accumulated": 0.56, "annual": 3.25}, {"year": 2017, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 17", "fullDate": "Marzo 2017", "index": 88.93, "monthly": 1.3, "accumulated": 1.87, "annual": 3.97}, {"year": 2017, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 17", "fullDate": "Abril 2017", "index": 88.7, "monthly": -0.26, "accumulated": 1.61, "annual": 3.69}, {"year": 2017, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 17", "fullDate": "Mayo 2017", "index": 88.32, "monthly": -0.42, "accumulated": 1.18, "annual": 3.04}, {"year": 2017, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 17", "fullDate": "Junio 2017", "index": 88.18, "monthly": -0.16, "accumulated": 1.02, "annual": 2.73}, {"year": 2017, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 17", "fullDate": "Julio 2017", "index": 88.36, "monthly": 0.2, "accumulated": 1.22, "annual": 2.85}, {"year": 2017, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 17", "fullDate": "Agosto 2017", "index": 88.95, "monthly": 0.67, "accumulated": 1.9, "annual": 3.17}, {"year": 2017, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 17", "fullDate": "Setiembre 2017", "index": 88.94, "monthly": -0.02, "accumulated": 1.88, "annual": 2.94}, {"year": 2017, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 17", "fullDate": "Octubre 2017", "index": 88.52, "monthly": -0.47, "accumulated": 1.41, "annual": 2.04}, {"year": 2017, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 17", "fullDate": "Noviembre 2017", "index": 88.34, "monthly": -0.2, "accumulated": 1.21, "annual": 1.54}, {"year": 2017, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 17", "fullDate": "Diciembre 2017", "index": 88.48, "monthly": 0.16, "accumulated": 1.36, "annual": 1.36}, {"year": 2018, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 18", "fullDate": "Enero 2018", "index": 88.59, "monthly": 0.13, "accumulated": 0.13, "annual": 1.25}, {"year": 2018, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 18", "fullDate": "Febrero 2018", "index": 88.82, "monthly": 0.25, "accumulated": 0.38, "annual": 1.18}, {"year": 2018, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 18", "fullDate": "Marzo 2018", "index": 89.25, "monthly": 0.49, "accumulated": 0.87, "annual": 0.36}, {"year": 2018, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 18", "fullDate": "Abril 2018", "index": 89.13, "monthly": -0.14, "accumulated": 0.73, "annual": 0.48}, {"year": 2018, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 18", "fullDate": "Mayo 2018", "index": 89.14, "monthly": 0.02, "accumulated": 0.75, "annual": 0.93}, {"year": 2018, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 18", "fullDate": "Junio 2018", "index": 89.44, "monthly": 0.33, "accumulated": 1.08, "annual": 1.43}, {"year": 2018, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 18", "fullDate": "Julio 2018", "index": 89.78, "monthly": 0.38, "accumulated": 1.47, "annual": 1.62}, {"year": 2018, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 18", "fullDate": "Agosto 2018", "index": 89.9, "monthly": 0.13, "accumulated": 1.6, "annual": 1.07}, {"year": 2018, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 18", "fullDate": "Setiembre 2018", "index": 90.07, "monthly": 0.19, "accumulated": 1.8, "annual": 1.28}, {"year": 2018, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 18", "fullDate": "Octubre 2018", "index": 90.15, "monthly": 0.08, "accumulated": 1.88, "annual": 1.84}, {"year": 2018, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 18", "fullDate": "Noviembre 2018", "index": 90.26, "monthly": 0.12, "accumulated": 2.01, "annual": 2.17}, {"year": 2018, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 18", "fullDate": "Diciembre 2018", "index": 90.42, "monthly": 0.18, "accumulated": 2.19, "annual": 2.19}, {"year": 2019, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 19", "fullDate": "Enero 2019", "index": 90.48, "monthly": 0.07, "accumulated": 0.07, "annual": 2.13}, {"year": 2019, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 19", "fullDate": "Febrero 2019", "index": 90.6, "monthly": 0.13, "accumulated": 0.19, "annual": 2.0}, {"year": 2019, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 19", "fullDate": "Marzo 2019", "index": 91.25, "monthly": 0.73, "accumulated": 0.92, "annual": 2.25}, {"year": 2019, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 19", "fullDate": "Abril 2019", "index": 91.44, "monthly": 0.2, "accumulated": 1.12, "annual": 2.59}, {"year": 2019, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 19", "fullDate": "Mayo 2019", "index": 91.57, "monthly": 0.15, "accumulated": 1.27, "annual": 2.73}, {"year": 2019, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 19", "fullDate": "Junio 2019", "index": 91.49, "monthly": -0.09, "accumulated": 1.18, "annual": 2.29}, {"year": 2019, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 19", "fullDate": "Julio 2019", "index": 91.68, "monthly": 0.2, "accumulated": 1.39, "annual": 2.11}, {"year": 2019, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 19", "fullDate": "Agosto 2019", "index": 91.74, "monthly": 0.06, "accumulated": 1.45, "annual": 2.04}, {"year": 2019, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 19", "fullDate": "Setiembre 2019", "index": 91.74, "monthly": 0.01, "accumulated": 1.46, "annual": 1.85}, {"year": 2019, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 19", "fullDate": "Octubre 2019", "index": 91.84, "monthly": 0.11, "accumulated": 1.57, "annual": 1.88}, {"year": 2019, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 19", "fullDate": "Noviembre 2019", "index": 91.94, "monthly": 0.11, "accumulated": 1.68, "annual": 1.87}, {"year": 2019, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 19", "fullDate": "Diciembre 2019", "index": 92.14, "monthly": 0.21, "accumulated": 1.9, "annual": 1.9}, {"year": 2020, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 20", "fullDate": "Enero 2020", "index": 92.19, "monthly": 0.05, "accumulated": 0.05, "annual": 1.89}, {"year": 2020, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 20", "fullDate": "Febrero 2020", "index": 92.32, "monthly": 0.14, "accumulated": 0.2, "annual": 1.9}, {"year": 2020, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 20", "fullDate": "Marzo 2020", "index": 92.92, "monthly": 0.65, "accumulated": 0.84, "annual": 1.82}, {"year": 2020, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 20", "fullDate": "Abril 2020", "index": 93.01, "monthly": 0.1, "accumulated": 0.95, "annual": 1.72}, {"year": 2020, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 20", "fullDate": "Mayo 2020", "index": 93.2, "monthly": 0.2, "accumulated": 1.15, "annual": 1.78}, {"year": 2020, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 20", "fullDate": "Junio 2020", "index": 92.96, "monthly": -0.27, "accumulated": 0.89, "annual": 1.6}, {"year": 2020, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 20", "fullDate": "Julio 2020", "index": 93.39, "monthly": 0.46, "accumulated": 1.35, "annual": 1.86}, {"year": 2020, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 20", "fullDate": "Agosto 2020", "index": 93.28, "monthly": -0.11, "accumulated": 1.24, "annual": 1.69}, {"year": 2020, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 20", "fullDate": "Setiembre 2020", "index": 93.41, "monthly": 0.14, "accumulated": 1.38, "annual": 1.82}, {"year": 2020, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 20", "fullDate": "Octubre 2020", "index": 93.43, "monthly": 0.02, "accumulated": 1.4, "annual": 1.72}, {"year": 2020, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 20", "fullDate": "Noviembre 2020", "index": 93.91, "monthly": 0.52, "accumulated": 1.92, "annual": 2.14}, {"year": 2020, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 20", "fullDate": "Diciembre 2020", "index": 93.96, "monthly": 0.05, "accumulated": 1.97, "annual": 1.97}, {"year": 2021, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 21", "fullDate": "Enero 2021", "index": 94.66, "monthly": 0.74, "accumulated": 0.74, "annual": 2.68}, {"year": 2021, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 21", "fullDate": "Febrero 2021", "index": 94.54, "monthly": -0.13, "accumulated": 0.62, "annual": 2.4}, {"year": 2021, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 21", "fullDate": "Marzo 2021", "index": 95.33, "monthly": 0.84, "accumulated": 1.46, "annual": 2.6}, {"year": 2021, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 21", "fullDate": "Abril 2021", "index": 95.23, "monthly": -0.1, "accumulated": 1.36, "annual": 2.38}, {"year": 2021, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 21", "fullDate": "Mayo 2021", "index": 95.49, "monthly": 0.27, "accumulated": 1.63, "annual": 2.45}, {"year": 2021, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 21", "fullDate": "Junio 2021", "index": 95.98, "monthly": 0.52, "accumulated": 2.15, "annual": 3.25}, {"year": 2021, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 21", "fullDate": "Julio 2021", "index": 96.95, "monthly": 1.01, "accumulated": 3.18, "annual": 3.81}, {"year": 2021, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 21", "fullDate": "Agosto 2021", "index": 97.9, "monthly": 0.98, "accumulated": 4.2, "annual": 4.95}, {"year": 2021, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 21", "fullDate": "Setiembre 2021", "index": 98.3, "monthly": 0.4, "accumulated": 4.62, "annual": 5.23}, {"year": 2021, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 21", "fullDate": "Octubre 2021", "index": 98.87, "monthly": 0.58, "accumulated": 5.23, "annual": 5.83}, {"year": 2021, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 21", "fullDate": "Noviembre 2021", "index": 99.22, "monthly": 0.36, "accumulated": 5.6, "annual": 5.66}, {"year": 2021, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 21", "fullDate": "Diciembre 2021", "index": 100.0, "monthly": 0.78, "accumulated": 6.43, "annual": 6.43}, {"year": 2022, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 22", "fullDate": "Enero 2022", "index": 100.04, "monthly": 0.04, "accumulated": 0.04, "annual": 5.68}, {"year": 2022, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 22", "fullDate": "Febrero 2022", "index": 100.35, "monthly": 0.31, "accumulated": 0.35, "annual": 6.15}, {"year": 2022, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 22", "fullDate": "Marzo 2022", "index": 101.84, "monthly": 1.48, "accumulated": 1.84, "annual": 6.82}, {"year": 2022, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 22", "fullDate": "Abril 2022", "index": 102.82, "monthly": 0.96, "accumulated": 2.82, "annual": 7.96}, {"year": 2022, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 22", "fullDate": "Mayo 2022", "index": 103.21, "monthly": 0.38, "accumulated": 3.21, "annual": 8.09}, {"year": 2022, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 22", "fullDate": "Junio 2022", "index": 104.44, "monthly": 1.19, "accumulated": 4.44, "annual": 8.81}, {"year": 2022, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 22", "fullDate": "Julio 2022", "index": 105.42, "monthly": 0.94, "accumulated": 5.42, "annual": 8.74}, {"year": 2022, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 22", "fullDate": "Agosto 2022", "index": 106.13, "monthly": 0.67, "accumulated": 6.13, "annual": 8.4}, {"year": 2022, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 22", "fullDate": "Setiembre 2022", "index": 106.68, "monthly": 0.52, "accumulated": 6.68, "annual": 8.53}, {"year": 2022, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 22", "fullDate": "Octubre 2022", "index": 107.05, "monthly": 0.35, "accumulated": 7.05, "annual": 8.28}, {"year": 2022, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 22", "fullDate": "Noviembre 2022", "index": 107.6, "monthly": 0.52, "accumulated": 7.6, "annual": 8.45}, {"year": 2022, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 22", "fullDate": "Diciembre 2022", "index": 108.46, "monthly": 0.79, "accumulated": 8.46, "annual": 8.46}, {"year": 2023, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 23", "fullDate": "Enero 2023", "index": 108.7, "monthly": 0.23, "accumulated": 0.23, "annual": 8.66}, {"year": 2023, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 23", "fullDate": "Febrero 2023", "index": 109.02, "monthly": 0.29, "accumulated": 0.52, "annual": 8.65}, {"year": 2023, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 23", "fullDate": "Marzo 2023", "index": 110.39, "monthly": 1.25, "accumulated": 1.78, "annual": 8.4}, {"year": 2023, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 23", "fullDate": "Abril 2023", "index": 111.01, "monthly": 0.56, "accumulated": 2.35, "annual": 7.97}, {"year": 2023, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 23", "fullDate": "Mayo 2023", "index": 111.36, "monthly": 0.32, "accumulated": 2.67, "annual": 7.89}, {"year": 2023, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 23", "fullDate": "Junio 2023", "index": 111.19, "monthly": -0.15, "accumulated": 2.52, "annual": 6.46}, {"year": 2023, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 23", "fullDate": "Julio 2023", "index": 111.62, "monthly": 0.39, "accumulated": 2.92, "annual": 5.88}, {"year": 2023, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 23", "fullDate": "Agosto 2023", "index": 112.04, "monthly": 0.38, "accumulated": 3.3, "annual": 5.58}, {"year": 2023, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 23", "fullDate": "Setiembre 2023", "index": 112.06, "monthly": 0.02, "accumulated": 3.32, "annual": 5.04}, {"year": 2023, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 23", "fullDate": "Octubre 2023", "index": 111.7, "monthly": -0.32, "accumulated": 2.99, "annual": 4.34}, {"year": 2023, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 23", "fullDate": "Noviembre 2023", "index": 111.52, "monthly": -0.16, "accumulated": 2.82, "annual": 3.64}, {"year": 2023, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 23", "fullDate": "Diciembre 2023", "index": 111.97, "monthly": 0.41, "accumulated": 3.24, "annual": 3.24}, {"year": 2024, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 24", "fullDate": "Enero 2024", "index": 111.99, "monthly": 0.02, "accumulated": 0.02, "annual": 3.02}, {"year": 2024, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 24", "fullDate": "Febrero 2024", "index": 112.62, "monthly": 0.56, "accumulated": 0.58, "annual": 3.29}, {"year": 2024, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 24", "fullDate": "Marzo 2024", "index": 113.75, "monthly": 1.01, "accumulated": 1.59, "annual": 3.05}, {"year": 2024, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 24", "fullDate": "Abril 2024", "index": 113.69, "monthly": -0.05, "accumulated": 1.54, "annual": 2.42}, {"year": 2024, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 24", "fullDate": "Mayo 2024", "index": 113.59, "monthly": -0.09, "accumulated": 1.45, "annual": 2.0}, {"year": 2024, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 24", "fullDate": "Junio 2024", "index": 113.73, "monthly": 0.12, "accumulated": 1.57, "annual": 2.29}, {"year": 2024, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 24", "fullDate": "Julio 2024", "index": 114.0, "monthly": 0.24, "accumulated": 1.81, "annual": 2.13}, {"year": 2024, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 24", "fullDate": "Agosto 2024", "index": 114.32, "monthly": 0.28, "accumulated": 2.1, "annual": 2.03}, {"year": 2024, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 24", "fullDate": "Setiembre 2024", "index": 114.05, "monthly": -0.24, "accumulated": 1.86, "annual": 1.78}, {"year": 2024, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 24", "fullDate": "Octubre 2024", "index": 113.94, "monthly": -0.09, "accumulated": 1.76, "annual": 2.01}, {"year": 2024, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 24", "fullDate": "Noviembre 2024", "index": 114.05, "monthly": 0.09, "accumulated": 1.86, "annual": 2.27}, {"year": 2024, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 24", "fullDate": "Diciembre 2024", "index": 114.17, "monthly": 0.11, "accumulated": 1.97, "annual": 1.97}, {"year": 2025, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 25", "fullDate": "Enero 2025", "index": 114.07, "monthly": -0.09, "accumulated": -0.09, "annual": 1.85}, {"year": 2025, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 25", "fullDate": "Febrero 2025", "index": 114.28, "monthly": 0.19, "accumulated": 0.09, "annual": 1.48}, {"year": 2025, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 25", "fullDate": "Marzo 2025", "index": 115.21, "monthly": 0.81, "accumulated": 0.91, "annual": 1.28}, {"year": 2025, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 25", "fullDate": "Abril 2025", "index": 115.57, "monthly": 0.32, "accumulated": 1.23, "annual": 1.65}, {"year": 2025, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 25", "fullDate": "Mayo 2025", "index": 115.51, "monthly": -0.06, "accumulated": 1.17, "annual": 1.69}, {"year": 2025, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 25", "fullDate": "Junio 2025", "index": 115.66, "monthly": 0.13, "accumulated": 1.3, "annual": 1.69}, {"year": 2025, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 25", "fullDate": "Julio 2025", "index": 115.92, "monthly": 0.23, "accumulated": 1.53, "annual": 1.69}, {"year": 2025, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 25", "fullDate": "Agosto 2025", "index": 115.59, "monthly": -0.29, "accumulated": 1.24, "annual": 1.11}, {"year": 2025, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 25", "fullDate": "Setiembre 2025", "index": 115.6, "monthly": 0.01, "accumulated": 1.25, "annual": 1.36}, {"year": 2025, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 25", "fullDate": "Octubre 2025", "index": 115.48, "monthly": -0.1, "accumulated": 1.15, "annual": 1.35}, {"year": 2025, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 25", "fullDate": "Noviembre 2025", "index": 115.61, "monthly": 0.11, "accumulated": 1.26, "annual": 1.37}, {"year": 2025, "monthNum": 12, "monthName": "Diciembre", "monthShort": "Dic", "monthLetter": "D", "label": "Dic 25", "fullDate": "Diciembre 2025", "index": 115.89, "monthly": 0.24, "accumulated": 1.51, "annual": 1.51}, {"year": 2026, "monthNum": 1, "monthName": "Enero", "monthShort": "Ene", "monthLetter": "E", "label": "Ene 26", "fullDate": "Enero 2026", "index": 116.01, "monthly": 0.1, "accumulated": 0.1, "annual": 1.7}, {"year": 2026, "monthNum": 2, "monthName": "Febrero", "monthShort": "Feb", "monthLetter": "F", "label": "Feb 26", "fullDate": "Febrero 2026", "index": 116.81, "monthly": 0.69, "accumulated": 0.79, "annual": 2.21}, {"year": 2026, "monthNum": 3, "monthName": "Marzo", "monthShort": "Mar", "monthLetter": "M", "label": "Mar 26", "fullDate": "Marzo 2026", "index": 119.59, "monthly": 2.38, "accumulated": 3.19, "annual": 3.8}, {"year": 2026, "monthNum": 4, "monthName": "Abril", "monthShort": "Abr", "monthLetter": "A", "label": "Abr 26", "fullDate": "Abril 2026", "index": 120.21, "monthly": 0.52, "accumulated": 3.72, "annual": 4.01}, {"year": 2026, "monthNum": 5, "monthName": "Mayo", "monthShort": "May", "monthLetter": "M", "label": "May 26", "fullDate": "Mayo 2026", "index": 120.02, "monthly": -0.16, "accumulated": 3.56, "annual": 3.91}, {"year": 2026, "monthNum": 6, "monthName": "Junio", "monthShort": "Jun", "monthLetter": "J", "label": "Jun 26", "fullDate": "Junio 2026", "index": 120.29, "monthly": 0.23, "accumulated": 3.79, "annual": 4.01}, {"year": 2026, "monthNum": 7, "monthName": "Julio", "monthShort": "Jul", "monthLetter": "J", "label": "Jul 26", "fullDate": "Julio 2026", "index": 120.64, "monthly": 0.29, "accumulated": 4.09, "annual": 4.07}, {"year": 2026, "monthNum": 8, "monthName": "Agosto", "monthShort": "Ago", "monthLetter": "A", "label": "Ago 26", "fullDate": "Agosto 2026", "index": 120.72, "monthly": 0.07, "accumulated": 4.16, "annual": 4.44}, {"year": 2026, "monthNum": 9, "monthName": "Setiembre", "monthShort": "Set", "monthLetter": "S", "label": "Set 26", "fullDate": "Setiembre 2026", "index": 120.86, "monthly": 0.12, "accumulated": 4.28, "annual": 4.55}, {"year": 2026, "monthNum": 10, "monthName": "Octubre", "monthShort": "Oct", "monthLetter": "O", "label": "Oct 26", "fullDate": "Octubre 2026", "index": 121.55, "monthly": 0.57, "accumulated": 4.88, "annual": 5.25}, {"year": 2026, "monthNum": 11, "monthName": "Noviembre", "monthShort": "Nov", "monthLetter": "N", "label": "Nov 26", "fullDate": "Noviembre 2026", "index": 122.86, "monthly": 1.08, "accumulated": 6.01, "annual": 6.27}];
+
+    const CSV_SOURCES = [
+      "./ipc_lm.csv",
+      "ipc_lm.csv"
+    ];
+
+    const MONTH_NUM = {
+      "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+      "julio": 7, "agosto": 8, "setiembre": 9, "septiembre": 9, "octubre": 10,
+      "noviembre": 11, "diciembre": 12
+    };
+    const MONTH_SHORT = {
+      1: "Ene", 2: "Feb", 3: "Mar", 4: "Abr", 5: "May", 6: "Jun",
+      7: "Jul", 8: "Ago", 9: "Set", 10: "Oct", 11: "Nov", 12: "Dic"
+    };
+    const MONTH_LETTER = {
+      1: "E", 2: "F", 3: "M", 4: "A", 5: "M", 6: "J",
+      7: "J", 8: "A", 9: "S", 10: "O", 11: "N", 12: "D"
+    };
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function toNum(val) {
+      if (val === undefined || val === null) return null;
+      const cleaned = String(val).trim().replace(/\s+/g, "").replace(",", ".");
+      if (cleaned === "" || cleaned === "-" || cleaned === "—" || cleaned.toLowerCase() === "na" || cleaned.toLowerCase() === "n/d") {
+        return null;
+      }
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseInflationCsv(csvText) {
+      const text = csvText.replace(/^﻿/, "");
+      const rawLines = text.split(/?
+/).filter((l) => l.trim().length > 0);
+      if (rawLines.length < 2) return [];
+
+      const headers = parseCsvLine(rawLines[0]).map((h) => h.trim().toLowerCase());
+      const idxYear = headers.findIndex((h) => h.includes("año") || h.includes("ano") || h === "year");
+      const idxMonth = headers.findIndex((h) => h.includes("mes") || h === "month");
+      const idxIndex = headers.findIndex((h) => h.includes("índice") || h.includes("indice") || h === "index");
+      const idxMonthly = headers.findIndex((h) => h.includes("mensual") || h === "monthly");
+      const idxAccum = headers.findIndex((h) => h.includes("acumulada") || h === "accumulated");
+      const idxAnnual = headers.findIndex((h) => h.includes("anual") || h === "annual");
+
+      if (idxMonth === -1 || idxIndex === -1) return [];
+
+      let currentYear = null;
+      const parsed = [];
+
+      for (let i = 1; i < rawLines.length; i++) {
+        const cols = parseCsvLine(rawLines[i]);
+        const rawYear = idxYear !== -1 ? (cols[idxYear] || "").trim() : "";
+        if (rawYear !== "") {
+          const yNum = parseInt(rawYear, 10);
+          if (Number.isFinite(yNum)) currentYear = yNum;
+        }
+
+        const rawMonth = (cols[idxMonth] || "").trim();
+        const mNum = MONTH_NUM[rawMonth.toLowerCase()];
+        const idxVal = toNum(cols[idxIndex]);
+
+        if (!currentYear || !mNum || idxVal === null) continue;
+
+        const monthlyVal = idxMonthly !== -1 ? toNum(cols[idxMonthly]) : null;
+        const accumVal = idxAccum !== -1 ? toNum(cols[idxAccum]) : null;
+        const annualVal = idxAnnual !== -1 ? toNum(cols[idxAnnual]) : null;
+
+        parsed.push({
+          year: currentYear,
+          monthNum: mNum,
+          monthName: rawMonth,
+          monthShort: MONTH_SHORT[mNum],
+          monthLetter: MONTH_LETTER[mNum],
+          label: `${MONTH_SHORT[mNum]} ${String(currentYear).slice(-2)}`,
+          fullDate: `${rawMonth} ${currentYear}`,
+          index: idxVal,
+          monthly: monthlyVal,
+          accumulated: accumVal,
+          annual: annualVal
+        });
+      }
+
+      parsed.sort((a, b) => (a.year - b.year) || (a.monthNum - b.monthNum));
+      return parsed;
+    }
+
+    const state = {
+      records: FALLBACK_RECORDS.slice(),
+      metric: "annual",
+      showRef25: true,
+      startIdx: 0,
+      endIdx: 0,
+      hoverIdx: null
+    };
+
+    const canvas = document.getElementById("inflationCanvas");
+    const ctx = canvas.getContext("2d");
+    const tooltip = document.getElementById("chartTooltip");
+    const selStart = document.getElementById("selStart");
+    const selEnd = document.getElementById("selEnd");
+    const rangeStart = document.getElementById("rangeStart");
+    const rangeEnd = document.getElementById("rangeEnd");
+    const btnRef25 = document.getElementById("btnRef25");
+    const statusBadge = document.getElementById("dataStatusBadge");
+    const statusText = document.getElementById("dataStatusText");
+
+    function setStatus(mode, badgeLabel, msg) {
+      statusBadge.className = `badge-live status-${mode}`;
+      statusBadge.textContent = badgeLabel;
+      statusText.textContent = msg;
+    }
+
+    function populateSelectors() {
+      const optsHtml = state.records
+        .map((r, idx) => `<option value="${idx}">${r.label}</option>`)
+        .join("");
+      selStart.innerHTML = optsHtml;
+      selEnd.innerHTML = optsHtml;
+
+      rangeStart.min = 0;
+      rangeStart.max = Math.max(0, state.records.length - 1);
+      rangeEnd.min = 0;
+      rangeEnd.max = Math.max(0, state.records.length - 1);
+    }
+
+    function applyPreset(preset) {
+      const total = state.records.length;
+      if (total === 0) return;
+
+      let s = 0;
+      let e = total - 1;
+
+      if (preset === "2023-2026") {
+        const found = state.records.findIndex((r) => r.year >= 2023);
+        s = found !== -1 ? found : Math.max(0, total - 47);
+        e = total - 1;
+      } else if (preset === "24m") {
+        s = Math.max(0, total - 24);
+        e = total - 1;
+      } else if (preset === "12m") {
+        s = Math.max(0, total - 12);
+        e = total - 1;
+      } else if (preset === "since2021") {
+        const found = state.records.findIndex((r) => r.year >= 2021);
+        s = found !== -1 ? found : 0;
+        e = total - 1;
+      } else if (preset === "all") {
+        s = 0;
+        e = total - 1;
+      }
+
+      setWindow(s, e, preset);
+    }
+
+    function setWindow(s, e, activePreset = null) {
+      const maxIdx = state.records.length - 1;
+      s = Math.max(0, Math.min(s, maxIdx));
+      e = Math.max(0, Math.min(e, maxIdx));
+      if (s > e) {
+        const tmp = s;
+        s = e;
+        e = tmp;
+      }
+      if (e - s < 2 && maxIdx >= 2) {
+        if (e < maxIdx) e = Math.min(maxIdx, s + 2);
+        else s = Math.max(0, e - 2);
+      }
+
+      state.startIdx = s;
+      state.endIdx = e;
+      state.hoverIdx = null;
+      hideTooltip();
+
+      selStart.value = String(s);
+      selEnd.value = String(e);
+      rangeStart.value = String(s);
+      rangeEnd.value = String(e);
+
+      const startRec = state.records[s];
+      const endRec = state.records[e];
+      const count = e - s + 1;
+      document.getElementById("sliderStartLabel").textContent = `Inicio: ${startRec.label}`;
+      document.getElementById("sliderEndLabel").textContent = `Fin: ${endRec.label}`;
+      document.getElementById("sliderCountLabel").textContent = `Ventana: ${count} ${count === 1 ? "mes" : "meses"}`;
+
+      document.querySelectorAll(".preset-group .mini-btn").forEach((btn) => {
+        btn.classList.toggle("active", activePreset && btn.dataset.preset === activePreset);
+      });
+
+      updateTitles();
+      updateReadout(state.records[e]);
+      renderChart();
+    }
+
+    function updateTitles() {
+      const sRec = state.records[state.startIdx];
+      const eRec = state.records[state.endIdx];
+      const periodStr = sRec.year === eRec.year ? `${sRec.year}` : `${sRec.year}–${eRec.year}`;
+
+      const headingEl = document.getElementById("chartHeading");
+      if (state.metric === "annual") {
+        headingEl.textContent = `Variación % Anual del IPC Lima Metropolitana: ${periodStr}`;
+      } else if (state.metric === "monthly") {
+        headingEl.textContent = `Variación % Mensual del IPC Lima Metropolitana: ${periodStr}`;
+      } else {
+        headingEl.textContent = `Índice IPC Lima Metropolitana (Base Dic. 2021 = 100): ${periodStr}`;
+      }
+    }
+
+    function fmtPct(val) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}${val.toFixed(2).replace(".", ",")}%`;
+    }
+
+    function fmtIndex(val) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+      return val.toFixed(2).replace(".", ",");
+    }
+
+    function updateReadout(rec) {
+      if (!rec) return;
+      document.getElementById("roDate").textContent = rec.fullDate;
+      document.getElementById("roAnnual").textContent = fmtPct(rec.annual);
+      document.getElementById("roMonthly").textContent = fmtPct(rec.monthly);
+      document.getElementById("roIndex").textContent = fmtIndex(rec.index);
+    }
+
+    function getMetricValue(rec) {
+      if (state.metric === "annual") return rec.annual;
+      if (state.metric === "monthly") return rec.monthly;
+      return rec.index;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove("visible");
+    }
+
+    function showTooltipAt(globalIdx, pxX, pxY) {
+      const rec = state.records[globalIdx];
+      if (!rec) return;
+
+      document.getElementById("ttDate").textContent = rec.fullDate;
+      document.getElementById("ttAnnual").textContent = fmtPct(rec.annual);
+      document.getElementById("ttMonthly").textContent = fmtPct(rec.monthly);
+      document.getElementById("ttAccumulated").textContent = fmtPct(rec.accumulated);
+      document.getElementById("ttIndex").textContent = fmtIndex(rec.index);
+
+      tooltip.classList.add("visible");
+
+      const stageRect = canvas.parentElement.getBoundingClientRect();
+      const ttRect = tooltip.getBoundingClientRect();
+      let left = pxX + 14;
+      let top = pxY - ttRect.height / 2;
+
+      if (left + ttRect.width > stageRect.width - 12) {
+        left = pxX - ttRect.width - 14;
+      }
+      if (left < 12) left = 12;
+      if (top < 12) top = 12;
+      if (top + ttRect.height > stageRect.height - 12) {
+        top = stageRect.height - ttRect.height - 12;
+      }
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+
+      updateReadout(rec);
+    }
+
+    let chartLayout = null;
+
+    function renderChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(300, rect.width);
+      const height = Math.max(280, rect.height);
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const slice = state.records.slice(state.startIdx, state.endIdx + 1);
+      if (slice.length === 0) {
+        ctx.restore();
+        return;
+      }
+
+      const vals = slice.map(getMetricValue).filter((v) => v !== null && Number.isFinite(v));
+      let minVal = vals.length ? Math.min(...vals) : 0;
+      let maxVal = vals.length ? Math.max(...vals) : 10;
+
+      if (state.metric !== "index") {
+        minVal = Math.min(0, minVal);
+        if (state.showRef25 && state.metric === "annual") {
+          maxVal = Math.max(maxVal, 3.0);
+        }
+        const pad = Math.max(0.5, (maxVal - minVal) * 0.12);
+        minVal = Math.floor((minVal - pad * 0.25) * 2) / 2;
+        maxVal = Math.ceil((maxVal + pad) * 2) / 2;
+      } else {
+        const span = Math.max(2, maxVal - minVal);
+        minVal = Math.floor((minVal - span * 0.1) * 10) / 10;
+        maxVal = Math.ceil((maxVal + span * 0.12) * 10) / 10;
+      }
+
+      const padLeft = 52;
+      const padRight = 18;
+      const padTop = 22;
+      const padBottom = 46;
+      const plotW = Math.max(80, width - padLeft - padRight);
+      const plotH = Math.max(90, height - padTop - padBottom);
+
+      const yToPx = (val) => {
+        const ratio = (val - minVal) / (maxVal - minVal || 1);
+        return padTop + plotH - ratio * plotH;
+      };
+
+      const ticks = 6;
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let t = 0; t <= ticks; t++) {
+        const v = minVal + (t / ticks) * (maxVal - minVal);
+        const y = yToPx(v);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94A3B8";
+        const lbl = state.metric === "index" ? v.toFixed(1) : v.toFixed(1).replace(".", ",");
+        ctx.fillText(lbl, padLeft - 8, y);
+      }
+
+      if (minVal < 0 && maxVal > 0) {
+        const yZero = yToPx(0);
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yZero);
+        ctx.lineTo(padLeft + plotW, yZero);
+        ctx.stroke();
+      }
+
+      if (state.showRef25 && state.metric === "annual" && minVal <= 2.5 && maxVal >= 2.5) {
+        const yRef = yToPx(2.5);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "rgba(216, 182, 115, 0.78)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yRef);
+        ctx.lineTo(padLeft + plotW, yRef);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#E6CB94";
+        ctx.font = "600 11px 'Inter', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("Ref. 2,5%", padLeft + 8, yRef - 9);
+      }
+
+      const n = slice.length;
+      const stepX = plotW / n;
+      const barW = Math.max(2, Math.min(26, stepX * 0.68));
+      const baseZeroY = yToPx(Math.max(0, minVal));
+
+      const points = [];
+      for (let i = 0; i < n; i++) {
+        const rec = slice[i];
+        const globalIdx = state.startIdx + i;
+        const val = getMetricValue(rec);
+        const cx = padLeft + (i + 0.5) * stepX;
+        const isHovered = state.hoverIdx === globalIdx;
+        const isLast = i === n - 1;
+
+        if (isHovered) {
+          ctx.fillStyle = "rgba(198, 159, 84, 0.12)";
+          ctx.fillRect(padLeft + i * stepX, padTop, stepX, plotH);
+        }
+
+        if (val !== null && Number.isFinite(val)) {
+          const py = yToPx(val);
+          points.push({ x: cx, y: py, val, rec, globalIdx });
+
+          if (state.metric !== "index") {
+            const topBar = Math.min(py, baseZeroY);
+            const hBar = Math.max(1.5, Math.abs(py - baseZeroY));
+            ctx.fillStyle = isHovered
+              ? "#E6CB94"
+              : isLast
+              ? "#C69F54"
+              : "rgba(120, 144, 178, 0.52)";
+            ctx.fillRect(cx - barW / 2, topBar, barW, hBar);
+          }
+        } else {
+          points.push(null);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        if (n <= 60) {
+          ctx.fillStyle = isLast || isHovered ? "#F8FAFC" : "#CBD5E1";
+          ctx.font = isLast || isHovered ? "700 11px 'Inter', sans-serif" : "500 11px 'Inter', sans-serif";
+          ctx.fillText(rec.monthLetter, cx, padTop + plotH + 7);
+        } else {
+          const stride = Math.ceil(n / 14);
+          if (i % stride === 0 || i === n - 1) {
+            ctx.fillStyle = "#CBD5E1";
+            ctx.font = "500 10.5px 'JetBrains Mono', monospace";
+            ctx.fillText(rec.label, cx, padTop + plotH + 7);
+          }
+        }
+
+        if (n <= 60 && (rec.monthNum === 1 || i === 0)) {
+          if (i > 0) {
+            ctx.strokeStyle = "rgba(226, 232, 240, 0.28)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft + i * stepX, padTop);
+            ctx.lineTo(padLeft + i * stepX, padTop + plotH + 22);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#9FB0C7";
+          ctx.font = "700 11px 'Inter', sans-serif";
+          ctx.fillText(String(rec.year), cx + (stepX * Math.min(6, n - i - 1)) * 0.4, padTop + plotH + 23);
+        }
+      }
+
+      ctx.strokeStyle = "#C69F54";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let startedPath = false;
+      for (const pt of points) {
+        if (!pt) {
+          startedPath = false;
+          continue;
+        }
+        if (!startedPath) {
+          ctx.moveTo(pt.x, pt.y);
+          startedPath = true;
+        } else {
+          ctx.lineTo(pt.x, pt.y);
+        }
+      }
+      ctx.stroke();
+
+      const focusPt =
+        state.hoverIdx !== null
+          ? points.find((p) => p && p.globalIdx === state.hoverIdx)
+          : points[points.length - 1];
+
+      if (focusPt) {
+        ctx.fillStyle = "#0F1D35";
+        ctx.strokeStyle = "#E6CB94";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(focusPt.x, focusPt.y, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (state.hoverIdx === null && state.metric === "annual") {
+          const tagText = `${focusPt.rec.label} • ${fmtPct(focusPt.val)}`;
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          const tw = ctx.measureText(tagText).width + 16;
+          const th = 22;
+          let tx = focusPt.x - tw / 2;
+          let ty = focusPt.y - th - 12;
+          if (tx + tw > padLeft + plotW) tx = padLeft + plotW - tw;
+          if (tx < padLeft) tx = padLeft;
+          if (ty < padTop) ty = focusPt.y + 12;
+
+          ctx.fillStyle = "#16294A";
+          ctx.strokeStyle = "#C69F54";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, th, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tagText, tx + tw / 2, ty + th / 2 + 0.5);
+        }
+      }
+
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padLeft, padTop, plotW, plotH);
+
+      chartLayout = { padLeft, plotW, n, points };
+      ctx.restore();
+    }
+
+    function handlePointerMove(evt) {
+      if (!chartLayout || state.records.length === 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const pxX = clientX - rect.left;
+      const pxY = clientY - rect.top;
+
+      const { padLeft, plotW, n } = chartLayout;
+      if (pxX < padLeft || pxX > padLeft + plotW || n <= 0) {
+        state.hoverIdx = null;
+        hideTooltip();
+        renderChart();
+        return;
+      }
+
+      const relIdx = Math.floor(((pxX - padLeft) / plotW) * n);
+      const clampedRel = Math.max(0, Math.min(n - 1, relIdx));
+      const globalIdx = state.startIdx + clampedRel;
+
+      state.hoverIdx = globalIdx;
+      renderChart();
+      showTooltipAt(globalIdx, pxX, pxY);
+    }
+
+    function handlePointerLeave() {
+      state.hoverIdx = null;
+      hideTooltip();
+      if (state.records.length > 0) {
+        updateReadout(state.records[state.endIdx]);
+      }
+      renderChart();
+    }
+
+    canvas.addEventListener("mousemove", handlePointerMove);
+    canvas.addEventListener("mouseleave", handlePointerLeave);
+    canvas.addEventListener("touchstart", handlePointerMove, { passive: true });
+    canvas.addEventListener("touchmove", handlePointerMove, { passive: true });
+
+    canvas.addEventListener("wheel", (evt) => {
+      evt.preventDefault();
+      const span = state.endIdx - state.startIdx;
+      const delta = evt.deltaY < 0 ? -Math.max(1, Math.round(span * 0.15)) : Math.max(1, Math.round(span * 0.15));
+      const newStart = state.startIdx - delta;
+      const newEnd = state.endIdx + delta;
+      setWindow(newStart, newEnd);
+    }, { passive: false });
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.metric = btn.dataset.metric;
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        updateTitles();
+        renderChart();
+      });
+    });
+
+    btnRef25.addEventListener("click", () => {
+      state.showRef25 = !state.showRef25;
+      btnRef25.classList.toggle("active", state.showRef25);
+      btnRef25.setAttribute("aria-pressed", String(state.showRef25));
+      renderChart();
+    });
+
+    document.querySelectorAll(".preset-group .mini-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+
+    document.getElementById("btnZoomIn").addEventListener("click", () => {
+      const span = state.endIdx - state.startIdx;
+      if (span <= 3) return;
+      const step = Math.max(1, Math.floor(span * 0.2));
+      setWindow(state.startIdx + step, state.endIdx - step);
+    });
+
+    document.getElementById("btnZoomOut").addEventListener("click", () => {
+      const span = state.endIdx - state.startIdx;
+      const step = Math.max(1, Math.ceil(span * 0.25));
+      setWindow(state.startIdx - step, state.endIdx + step);
+    });
+
+    document.getElementById("btnResetZoom").addEventListener("click", () => {
+      applyPreset("2023-2026");
+    });
+
+    selStart.addEventListener("change", () => {
+      setWindow(Number(selStart.value), Number(selEnd.value));
+    });
+
+    selEnd.addEventListener("change", () => {
+      setWindow(Number(selStart.value), Number(selEnd.value));
+    });
+
+    rangeStart.addEventListener("input", () => {
+      const s = Number(rangeStart.value);
+      const e = Math.max(s + 2, Number(rangeEnd.value));
+      setWindow(s, Math.min(state.records.length - 1, e));
+    });
+
+    rangeEnd.addEventListener("input", () => {
+      const e = Number(rangeEnd.value);
+      const s = Math.min(e - 2, Number(rangeStart.value));
+      setWindow(Math.max(0, s), e);
+    });
+
+    window.addEventListener("resize", () => renderChart());
+
+    async function loadCsvSeries() {
+      for (const url of CSV_SOURCES) {
+        try {
+          const cacheBusted = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
+          const resp = await fetch(cacheBusted, { cache: "no-store" });
+          if (!resp.ok) continue;
+          const text = await resp.text();
+          const parsed = parseInflationCsv(text);
+          if (parsed.length >= 12) {
+            state.records = parsed;
+            const last = parsed[parsed.length - 1];
+            setStatus(
+              "live",
+              "CSV en vivo",
+              `Cargado desde ipc_lm.csv (${parsed.length} meses • Último dato: ${last.fullDate})`
+            );
+            return;
+          }
+        } catch (_) {
+          // Fallback if offline or local file protocol
+        }
+      }
+
+      setStatus(
+        "fallback",
+        "Serie integrada",
+        `Mostrando serie de respaldo desde ipc_lm.csv (${state.records.length} meses). En GitHub Pages leerá ipc_lm.csv en vivo.`
+      );
+    }
+
+    (async function init() {
+      populateSelectors();
+      applyPreset("2023-2026");
+      await loadCsvSeries();
+      populateSelectors();
+      applyPreset("2023-2026");
+    })();
+  </script>
+</body>
+</html>
