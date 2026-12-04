@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPC Lima Metropolitana — Econodata - Economía, Datos y Desarrollo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #08101E;
+      --navy-900: #0F1D35;
+      --navy-800: #16294A;
+      --navy-700: #203862;
+      --navy-600: #5A6D87;
+      --gold-500: #C69F54;
+      --gold-400: #D8B673;
+      --gold-300: #E6CB94;
+      --border-soft: rgba(198, 159, 84, 0.24);
+      --border-strong: rgba(198, 159, 84, 0.45);
+      --text-main: #F8FAFC;
+      --text-muted: #9FB0C7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--navy-900);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .econodata-widget {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px;
+      background: linear-gradient(180deg, #0F1D35 0%, #0B1527 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .widget-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .eyebrow {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-400);
+      margin-bottom: 4px;
+    }
+
+    .widget-title {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(19px, 2.6vw, 26px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .widget-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--navy-950);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .seg-btn.active {
+      background: var(--gold-500);
+      color: var(--navy-950);
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-soft);
+      background: var(--navy-800);
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--gold-400);
+      color: #FFFFFF;
+    }
+
+    .toggle-btn.active {
+      border-color: var(--gold-500);
+      background: rgba(198, 159, 84, 0.16);
+      color: var(--gold-300);
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: var(--gold-500);
+      color: var(--navy-950);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--gold-400);
+      transform: translateY(-1px);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(8, 16, 30, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .status-source {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(198, 159, 84, 0.14);
+      color: var(--gold-300);
+      border: 1px solid rgba(198, 159, 84, 0.32);
+    }
+
+    .badge-live.status-loading {
+      background: rgba(148, 163, 184, 0.14);
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .badge-live.status-error {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .readout-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .readout-item strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .readout-item.gold strong {
+      color: var(--gold-400);
+    }
+
+    .zoom-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(22, 41, 74, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+    }
+
+    .preset-group, .zoom-actions, .date-selectors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--navy-950);
+      color: #CBD5E1;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      border-color: var(--gold-400);
+      color: #FFFFFF;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mini-btn.active {
+      background: var(--gold-500);
+      border-color: var(--gold-500);
+      color: var(--navy-950);
+    }
+
+    .date-selectors label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .date-selectors select {
+      background: var(--navy-950);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .chart-stage {
+      position: relative;
+      margin-top: 12px;
+      background: var(--navy-950);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    canvas#inflationCanvas {
+      display: block;
+      width: 100%;
+      height: 430px;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    @media (max-width: 640px) {
+      .econodata-widget {
+        padding: 12px;
+      }
+      canvas#inflationCanvas {
+        height: 340px;
+      }
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      pointer-events: none;
+      z-index: 20;
+      min-width: 215px;
+      max-width: 260px;
+      background: rgba(15, 29, 53, 0.96);
+      border: 1px solid var(--gold-500);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tt-date {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-400);
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 12px;
+      margin: 4px 0;
+      color: #CBD5E1;
+    }
+
+    .tt-row strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: #FFFFFF;
+      font-size: 12.5px;
+    }
+
+    .tt-row.highlight strong {
+      color: var(--gold-400);
+    }
+
+    .range-slider-wrap {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(8, 16, 30, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .range-slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .dual-range {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .dual-range input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold-500);
+      cursor: pointer;
+    }
+
+    .widget-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .widget-footer strong {
+      color: #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+  <div class="econodata-widget" id="econodataInflationWidget">
+    <div class="widget-header">
+      <div>
+        <div class="eyebrow">Econodata • Lima Metropolitana</div>
+        <h2 class="widget-title" id="chartHeading">Variación % Anual del IPC Lima Metropolitana</h2>
+        <p class="widget-subtitle" id="chartSubheading">Base Diciembre 2021 = 100 • Fuente directa: ipc_lm.csv</p>
+      </div>
+
+      <div class="controls-top">
+        <div class="segmented" role="group" aria-label="Indicador">
+          <button type="button" class="seg-btn active" data-metric="annual">Variación Anual %</button>
+          <button type="button" class="seg-btn" data-metric="monthly">Variación Mensual %</button>
+          <button type="button" class="seg-btn" data-metric="index">Índice IPC</button>
+        </div>
+
+        <button type="button" class="toggle-btn active" id="btnRef25" aria-pressed="true">
+          <span>Ref. 2.5%</span>
+        </button>
+
+        <a class="download-btn" href="https://econodataedd.com/wp-content/uploads/2026/12/nt_inflacion.pdf" target="_blank" rel="noopener noreferrer">
+          <span>Descargar Nota Técnica</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-source">
+        <span class="badge-live status-loading" id="dataStatusBadge">Cargando CSV…</span>
+        <span id="dataStatusText">Solicitando ./ipc_lm.csv…</span>
+      </div>
+      <div class="readout-strip" id="activeReadout">
+        <span class="readout-item">Mes: <strong id="roDate">—</strong></span>
+        <span class="readout-item gold">Anual: <strong id="roAnnual">—</strong></span>
+        <span class="readout-item">Mensual: <strong id="roMonthly">—</strong></span>
+        <span class="readout-item">Índice: <strong id="roIndex">—</strong></span>
+      </div>
+    </div>
+
+    <div class="zoom-toolbar">
+      <div class="preset-group">
+        <button type="button" class="mini-btn active" data-preset="2023-2026">2023–2026</button>
+        <button type="button" class="mini-btn" data-preset="24m">Últimos 24M</button>
+        <button type="button" class="mini-btn" data-preset="12m">Últimos 12M</button>
+        <button type="button" class="mini-btn" data-preset="since2021">Desde 2021</button>
+        <button type="button" class="mini-btn" data-preset="all">Todo el histórico</button>
+      </div>
+
+      <div class="zoom-actions">
+        <button type="button" class="mini-btn" id="btnZoomIn" title="Acercar período">Acercar +</button>
+        <button type="button" class="mini-btn" id="btnZoomOut" title="Alejar período">Alejar −</button>
+        <button type="button" class="mini-btn" id="btnResetZoom" title="Restablecer ventana">Restablecer</button>
+      </div>
+
+      <div class="date-selectors">
+        <label for="selStart">Desde:</label>
+        <select id="selStart"></select>
+        <label for="selEnd">Hasta:</label>
+        <select id="selEnd"></select>
+      </div>
+    </div>
+
+    <div class="chart-stage">
+      <div class="chart-tooltip" id="chartTooltip">
+        <div class="tt-date" id="ttDate"></div>
+        <div class="tt-row highlight"><span>Variación Anual:</span><strong id="ttAnnual"></strong></div>
+        <div class="tt-row"><span>Variación Mensual:</span><strong id="ttMonthly"></strong></div>
+        <div class="tt-row"><span>Variación Acumulada:</span><strong id="ttAccumulated"></strong></div>
+        <div class="tt-row"><span>Índice (Base Dic.21=100):</span><strong id="ttIndex"></strong></div>
+      </div>
+      <canvas id="inflationCanvas"></canvas>
+    </div>
+
+    <div class="range-slider-wrap">
+      <div class="range-slider-labels">
+        <span id="sliderStartLabel">Inicio: —</span>
+        <span id="sliderCountLabel">Esperando ipc_lm.csv…</span>
+        <span id="sliderEndLabel">Fin: —</span>
+      </div>
+      <div class="dual-range">
+        <div>
+          <input type="range" id="rangeStart" min="0" max="1" value="0" aria-label="Ajustar fecha de inicio" disabled />
+        </div>
+        <div>
+          <input type="range" id="rangeEnd" min="0" max="1" value="1" aria-label="Ajustar fecha de fin" disabled />
+        </div>
+      </div>
+    </div>
+
+    <div class="widget-footer">
+      <div>Fuente: Instituto Nacional de Estadística e Informática (INEI) | <strong>Elaboración: Econodata - Economía, Datos y Desarrollo</strong></div>
+      <div>Rueda del ratón para zoom • Arrastra o desliza los selectores de fecha</div>
+    </div>
+  </div>
+
+  <script>
+    const CSV_URL = "./ipc_lm.csv";
+
+    const MONTH_NUM = {
+      "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+      "julio": 7, "agosto": 8, "setiembre": 9, "septiembre": 9, "octubre": 10,
+      "noviembre": 11, "diciembre": 12
+    };
+    const MONTH_SHORT = {
+      1: "Ene", 2: "Feb", 3: "Mar", 4: "Abr", 5: "May", 6: "Jun",
+      7: "Jul", 8: "Ago", 9: "Set", 10: "Oct", 11: "Nov", 12: "Dic"
+    };
+    const MONTH_LETTER = {
+      1: "E", 2: "F", 3: "M", 4: "A", 5: "M", 6: "J",
+      7: "J", 8: "A", 9: "S", 10: "O", 11: "N", 12: "D"
+    };
+
+    function parseCsvLine(line, sep) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === sep && !inQuotes) {
+          result.push(current);
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function detectSeparator(headerLine) {
+      const commaCount = (headerLine.match(/,/g) || []).length;
+      const semiCount = (headerLine.match(/;/g) || []).length;
+      return semiCount > commaCount ? ";" : ",";
+    }
+
+    function toNum(val) {
+      if (val === undefined || val === null) return null;
+      const cleaned = String(val).trim().replace(/\s+/g, "").replace(",", ".");
+      if (cleaned === "" || cleaned === "-" || cleaned === "—" || cleaned.toLowerCase() === "na" || cleaned.toLowerCase() === "n/d") {
+        return null;
+      }
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseInflationCsv(csvText) {
+      const text = csvText.replace(/^\uFEFF/, "");
+      const rawLines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (rawLines.length < 2) return [];
+
+      const sep = detectSeparator(rawLines[0]);
+      const headers = parseCsvLine(rawLines[0], sep).map((h) => h.trim().toLowerCase());
+      const idxYear = headers.findIndex((h) => h.includes("año") || h.includes("ano") || h === "year");
+      const idxMonth = headers.findIndex((h) => h.includes("mes") || h === "month");
+      const idxIndex = headers.findIndex((h) => h.includes("índice") || h.includes("indice") || h === "index");
+      const idxMonthly = headers.findIndex((h) => h.includes("mensual") || h === "monthly");
+      const idxAccum = headers.findIndex((h) => h.includes("acumulada") || h === "accumulated");
+      const idxAnnual = headers.findIndex((h) => h.includes("anual") || h === "annual");
+
+      if (idxMonth === -1 || idxIndex === -1) return [];
+
+      let currentYear = null;
+      const parsed = [];
+
+      for (let i = 1; i < rawLines.length; i++) {
+        const cols = parseCsvLine(rawLines[i], sep);
+        const rawYear = idxYear !== -1 ? (cols[idxYear] || "").trim() : "";
+        if (rawYear !== "") {
+          const yNum = parseInt(rawYear, 10);
+          if (Number.isFinite(yNum)) currentYear = yNum;
+        }
+
+        const rawMonth = (cols[idxMonth] || "").trim();
+        const mNum = MONTH_NUM[rawMonth.toLowerCase()];
+        const idxVal = toNum(cols[idxIndex]);
+
+        if (!currentYear || !mNum || idxVal === null) continue;
+
+        const monthlyVal = idxMonthly !== -1 ? toNum(cols[idxMonthly]) : null;
+        const accumVal = idxAccum !== -1 ? toNum(cols[idxAccum]) : null;
+        const annualVal = idxAnnual !== -1 ? toNum(cols[idxAnnual]) : null;
+
+        parsed.push({
+          year: currentYear,
+          monthNum: mNum,
+          monthName: rawMonth,
+          monthShort: MONTH_SHORT[mNum],
+          monthLetter: MONTH_LETTER[mNum],
+          label: `${MONTH_SHORT[mNum]} ${String(currentYear).slice(-2)}`,
+          fullDate: `${rawMonth} ${currentYear}`,
+          index: idxVal,
+          monthly: monthlyVal,
+          accumulated: accumVal,
+          annual: annualVal
+        });
+      }
+
+      parsed.sort((a, b) => (a.year - b.year) || (a.monthNum - b.monthNum));
+      return parsed;
+    }
+
+    const state = {
+      records: [],
+      loaded: false,
+      errorMessage: "",
+      metric: "annual",
+      showRef25: true,
+      startIdx: 0,
+      endIdx: 0,
+      hoverIdx: null
+    };
+
+    const canvas = document.getElementById("inflationCanvas");
+    const ctx = canvas.getContext("2d");
+    const tooltip = document.getElementById("chartTooltip");
+    const selStart = document.getElementById("selStart");
+    const selEnd = document.getElementById("selEnd");
+    const rangeStart = document.getElementById("rangeStart");
+    const rangeEnd = document.getElementById("rangeEnd");
+    const btnRef25 = document.getElementById("btnRef25");
+    const statusBadge = document.getElementById("dataStatusBadge");
+    const statusText = document.getElementById("dataStatusText");
+
+    function setControlsEnabled(enabled) {
+      selStart.disabled = !enabled;
+      selEnd.disabled = !enabled;
+      rangeStart.disabled = !enabled;
+      rangeEnd.disabled = !enabled;
+      document.getElementById("btnZoomIn").disabled = !enabled;
+      document.getElementById("btnZoomOut").disabled = !enabled;
+      document.getElementById("btnResetZoom").disabled = !enabled;
+      document.querySelectorAll(".preset-group .mini-btn").forEach((b) => {
+        b.disabled = !enabled;
+      });
+    }
+
+    function setStatus(mode, badgeLabel, msg) {
+      statusBadge.className = `badge-live status-${mode}`;
+      statusBadge.textContent = badgeLabel;
+      statusText.textContent = msg;
+    }
+
+    function populateSelectors() {
+      const optsHtml = state.records
+        .map((r, idx) => `<option value="${idx}">${r.label}</option>`)
+        .join("");
+      selStart.innerHTML = optsHtml;
+      selEnd.innerHTML = optsHtml;
+
+      const maxIdx = Math.max(0, state.records.length - 1);
+      rangeStart.min = 0;
+      rangeStart.max = maxIdx;
+      rangeEnd.min = 0;
+      rangeEnd.max = maxIdx;
+    }
+
+    function applyPreset(preset) {
+      const total = state.records.length;
+      if (total === 0) return;
+
+      let s = 0;
+      let e = total - 1;
+
+      if (preset === "2023-2026") {
+        const found = state.records.findIndex((r) => r.year >= 2023);
+        s = found !== -1 ? found : Math.max(0, total - 47);
+        e = total - 1;
+      } else if (preset === "24m") {
+        s = Math.max(0, total - 24);
+        e = total - 1;
+      } else if (preset === "12m") {
+        s = Math.max(0, total - 12);
+        e = total - 1;
+      } else if (preset === "since2021") {
+        const found = state.records.findIndex((r) => r.year >= 2021);
+        s = found !== -1 ? found : 0;
+        e = total - 1;
+      } else if (preset === "all") {
+        s = 0;
+        e = total - 1;
+      }
+
+      setWindow(s, e, preset);
+    }
+
+    function setWindow(s, e, activePreset = null) {
+      if (!state.loaded || state.records.length === 0) {
+        renderChart();
+        return;
+      }
+      const maxIdx = state.records.length - 1;
+      s = Math.max(0, Math.min(s, maxIdx));
+      e = Math.max(0, Math.min(e, maxIdx));
+      if (s > e) {
+        const tmp = s;
+        s = e;
+        e = tmp;
+      }
+      if (e - s < 2 && maxIdx >= 2) {
+        if (e < maxIdx) e = Math.min(maxIdx, s + 2);
+        else s = Math.max(0, e - 2);
+      }
+
+      state.startIdx = s;
+      state.endIdx = e;
+      state.hoverIdx = null;
+      hideTooltip();
+
+      selStart.value = String(s);
+      selEnd.value = String(e);
+      rangeStart.value = String(s);
+      rangeEnd.value = String(e);
+
+      const startRec = state.records[s];
+      const endRec = state.records[e];
+      const count = e - s + 1;
+      document.getElementById("sliderStartLabel").textContent = `Inicio: ${startRec.label}`;
+      document.getElementById("sliderEndLabel").textContent = `Fin: ${endRec.label}`;
+      document.getElementById("sliderCountLabel").textContent = `Ventana: ${count} ${count === 1 ? "mes" : "meses"}`;
+
+      document.querySelectorAll(".preset-group .mini-btn").forEach((btn) => {
+        btn.classList.toggle("active", activePreset && btn.dataset.preset === activePreset);
+      });
+
+      updateTitles();
+      updateReadout(state.records[e]);
+      renderChart();
+    }
+
+    function updateTitles() {
+      if (!state.loaded || state.records.length === 0) {
+        document.getElementById("chartHeading").textContent = "Variación % Anual del IPC Lima Metropolitana";
+        return;
+      }
+      const sRec = state.records[state.startIdx];
+      const eRec = state.records[state.endIdx];
+      const periodStr = sRec.year === eRec.year ? `${sRec.year}` : `${sRec.year}–${eRec.year}`;
+
+      const headingEl = document.getElementById("chartHeading");
+      if (state.metric === "annual") {
+        headingEl.textContent = `Variación % Anual del IPC Lima Metropolitana: ${periodStr}`;
+      } else if (state.metric === "monthly") {
+        headingEl.textContent = `Variación % Mensual del IPC Lima Metropolitana: ${periodStr}`;
+      } else {
+        headingEl.textContent = `Índice IPC Lima Metropolitana (Base Dic. 2021 = 100): ${periodStr}`;
+      }
+    }
+
+    function fmtPct(val) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}${val.toFixed(2).replace(".", ",")}%`;
+    }
+
+    function fmtIndex(val) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+      return val.toFixed(2).replace(".", ",");
+    }
+
+    function updateReadout(rec) {
+      if (!rec) {
+        document.getElementById("roDate").textContent = "—";
+        document.getElementById("roAnnual").textContent = "—";
+        document.getElementById("roMonthly").textContent = "—";
+        document.getElementById("roIndex").textContent = "—";
+        return;
+      }
+      document.getElementById("roDate").textContent = rec.fullDate;
+      document.getElementById("roAnnual").textContent = fmtPct(rec.annual);
+      document.getElementById("roMonthly").textContent = fmtPct(rec.monthly);
+      document.getElementById("roIndex").textContent = fmtIndex(rec.index);
+    }
+
+    function getMetricValue(rec) {
+      if (state.metric === "annual") return rec.annual;
+      if (state.metric === "monthly") return rec.monthly;
+      return rec.index;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove("visible");
+    }
+
+    function showTooltipAt(globalIdx, pxX, pxY) {
+      const rec = state.records[globalIdx];
+      if (!rec) return;
+
+      document.getElementById("ttDate").textContent = rec.fullDate;
+      document.getElementById("ttAnnual").textContent = fmtPct(rec.annual);
+      document.getElementById("ttMonthly").textContent = fmtPct(rec.monthly);
+      document.getElementById("ttAccumulated").textContent = fmtPct(rec.accumulated);
+      document.getElementById("ttIndex").textContent = fmtIndex(rec.index);
+
+      tooltip.classList.add("visible");
+
+      const stageRect = canvas.parentElement.getBoundingClientRect();
+      const ttRect = tooltip.getBoundingClientRect();
+      let left = pxX + 14;
+      let top = pxY - ttRect.height / 2;
+
+      if (left + ttRect.width > stageRect.width - 12) {
+        left = pxX - ttRect.width - 14;
+      }
+      if (left < 12) left = 12;
+      if (top < 12) top = 12;
+      if (top + ttRect.height > stageRect.height - 12) {
+        top = stageRect.height - ttRect.height - 12;
+      }
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+
+      updateReadout(rec);
+    }
+
+    let chartLayout = null;
+
+    function renderChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(300, rect.width);
+      const height = Math.max(280, rect.height);
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      if (!state.loaded || state.records.length === 0) {
+        ctx.fillStyle = state.errorMessage ? "#FCA5A5" : "#9FB0C7";
+        ctx.font = "600 13px 'Inter', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const msg = state.errorMessage || "Cargando datos desde ipc_lm.csv…";
+        ctx.fillText(msg, width / 2, height / 2);
+        chartLayout = null;
+        ctx.restore();
+        return;
+      }
+
+      const slice = state.records.slice(state.startIdx, state.endIdx + 1);
+      if (slice.length === 0) {
+        ctx.restore();
+        return;
+      }
+
+      const vals = slice.map(getMetricValue).filter((v) => v !== null && Number.isFinite(v));
+      let minVal = vals.length ? Math.min(...vals) : 0;
+      let maxVal = vals.length ? Math.max(...vals) : 10;
+
+      if (state.metric !== "index") {
+        minVal = Math.min(0, minVal);
+        if (state.showRef25 && state.metric === "annual") {
+          maxVal = Math.max(maxVal, 3.0);
+        }
+        const pad = Math.max(0.5, (maxVal - minVal) * 0.12);
+        minVal = Math.floor((minVal - pad * 0.25) * 2) / 2;
+        maxVal = Math.ceil((maxVal + pad) * 2) / 2;
+      } else {
+        const span = Math.max(2, maxVal - minVal);
+        minVal = Math.floor((minVal - span * 0.1) * 10) / 10;
+        maxVal = Math.ceil((maxVal + span * 0.12) * 10) / 10;
+      }
+
+      const padLeft = 52;
+      const padRight = 18;
+      const padTop = 22;
+      const padBottom = 46;
+      const plotW = Math.max(80, width - padLeft - padRight);
+      const plotH = Math.max(90, height - padTop - padBottom);
+
+      const yToPx = (val) => {
+        const ratio = (val - minVal) / (maxVal - minVal || 1);
+        return padTop + plotH - ratio * plotH;
+      };
+
+      const ticks = 6;
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let t = 0; t <= ticks; t++) {
+        const v = minVal + (t / ticks) * (maxVal - minVal);
+        const y = yToPx(v);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94A3B8";
+        const lbl = state.metric === "index" ? v.toFixed(1) : v.toFixed(1).replace(".", ",");
+        ctx.fillText(lbl, padLeft - 8, y);
+      }
+
+      if (minVal < 0 && maxVal > 0) {
+        const yZero = yToPx(0);
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yZero);
+        ctx.lineTo(padLeft + plotW, yZero);
+        ctx.stroke();
+      }
+
+      if (state.showRef25 && state.metric === "annual" && minVal <= 2.5 && maxVal >= 2.5) {
+        const yRef = yToPx(2.5);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "rgba(216, 182, 115, 0.78)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yRef);
+        ctx.lineTo(padLeft + plotW, yRef);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#E6CB94";
+        ctx.font = "600 11px 'Inter', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("Ref. 2,5%", padLeft + 8, yRef - 9);
+      }
+
+      const n = slice.length;
+      const stepX = plotW / n;
+      const barW = Math.max(2, Math.min(26, stepX * 0.68));
+      const baseZeroY = yToPx(Math.max(0, minVal));
+
+      const points = [];
+      for (let i = 0; i < n; i++) {
+        const rec = slice[i];
+        const globalIdx = state.startIdx + i;
+        const val = getMetricValue(rec);
+        const cx = padLeft + (i + 0.5) * stepX;
+        const isHovered = state.hoverIdx === globalIdx;
+        const isLast = i === n - 1;
+
+        if (isHovered) {
+          ctx.fillStyle = "rgba(198, 159, 84, 0.12)";
+          ctx.fillRect(padLeft + i * stepX, padTop, stepX, plotH);
+        }
+
+        if (val !== null && Number.isFinite(val)) {
+          const py = yToPx(val);
+          points.push({ x: cx, y: py, val, rec, globalIdx });
+
+          if (state.metric !== "index") {
+            const topBar = Math.min(py, baseZeroY);
+            const hBar = Math.max(1.5, Math.abs(py - baseZeroY));
+            ctx.fillStyle = isHovered
+              ? "#E6CB94"
+              : isLast
+              ? "#C69F54"
+              : "rgba(120, 144, 178, 0.52)";
+            ctx.fillRect(cx - barW / 2, topBar, barW, hBar);
+          }
+        } else {
+          points.push(null);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        if (n <= 60) {
+          ctx.fillStyle = isLast || isHovered ? "#F8FAFC" : "#CBD5E1";
+          ctx.font = isLast || isHovered ? "700 11px 'Inter', sans-serif" : "500 11px 'Inter', sans-serif";
+          ctx.fillText(rec.monthLetter, cx, padTop + plotH + 7);
+        } else {
+          const stride = Math.ceil(n / 14);
+          if (i % stride === 0 || i === n - 1) {
+            ctx.fillStyle = "#CBD5E1";
+            ctx.font = "500 10.5px 'JetBrains Mono', monospace";
+            ctx.fillText(rec.label, cx, padTop + plotH + 7);
+          }
+        }
+
+        if (n <= 60 && (rec.monthNum === 1 || i === 0)) {
+          if (i > 0) {
+            ctx.strokeStyle = "rgba(226, 232, 240, 0.28)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft + i * stepX, padTop);
+            ctx.lineTo(padLeft + i * stepX, padTop + plotH + 22);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#9FB0C7";
+          ctx.font = "700 11px 'Inter', sans-serif";
+          ctx.fillText(String(rec.year), cx + (stepX * Math.min(6, n - i - 1)) * 0.4, padTop + plotH + 23);
+        }
+      }
+
+      ctx.strokeStyle = "#C69F54";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let startedPath = false;
+      for (const pt of points) {
+        if (!pt) {
+          startedPath = false;
+          continue;
+        }
+        if (!startedPath) {
+          ctx.moveTo(pt.x, pt.y);
+          startedPath = true;
+        } else {
+          ctx.lineTo(pt.x, pt.y);
+        }
+      }
+      ctx.stroke();
+
+      const focusPt =
+        state.hoverIdx !== null
+          ? points.find((p) => p && p.globalIdx === state.hoverIdx)
+          : points[points.length - 1];
+
+      if (focusPt) {
+        ctx.fillStyle = "#0F1D35";
+        ctx.strokeStyle = "#E6CB94";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(focusPt.x, focusPt.y, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (state.hoverIdx === null && state.metric === "annual") {
+          const tagText = `${focusPt.rec.label} • ${fmtPct(focusPt.val)}`;
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          const tw = ctx.measureText(tagText).width + 16;
+          const th = 22;
+          let tx = focusPt.x - tw / 2;
+          let ty = focusPt.y - th - 12;
+          if (tx + tw > padLeft + plotW) tx = padLeft + plotW - tw;
+          if (tx < padLeft) tx = padLeft;
+          if (ty < padTop) ty = focusPt.y + 12;
+
+          ctx.fillStyle = "#16294A";
+          ctx.strokeStyle = "#C69F54";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, th, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tagText, tx + tw / 2, ty + th / 2 + 0.5);
+        }
+      }
+
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padLeft, padTop, plotW, plotH);
+
+      chartLayout = { padLeft, plotW, n, points };
+      ctx.restore();
+    }
+
+    function handlePointerMove(evt) {
+      if (!state.loaded || !chartLayout || state.records.length === 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const pxX = clientX - rect.left;
+      const pxY = clientY - rect.top;
+
+      const { padLeft, plotW, n } = chartLayout;
+      if (pxX < padLeft || pxX > padLeft + plotW || n <= 0) {
+        state.hoverIdx = null;
+        hideTooltip();
+        renderChart();
+        return;
+      }
+
+      const relIdx = Math.floor(((pxX - padLeft) / plotW) * n);
+      const clampedRel = Math.max(0, Math.min(n - 1, relIdx));
+      const globalIdx = state.startIdx + clampedRel;
+
+      state.hoverIdx = globalIdx;
+      renderChart();
+      showTooltipAt(globalIdx, pxX, pxY);
+    }
+
+    function handlePointerLeave() {
+      state.hoverIdx = null;
+      hideTooltip();
+      if (state.loaded && state.records.length > 0) {
+        updateReadout(state.records[state.endIdx]);
+      }
+      renderChart();
+    }
+
+    canvas.addEventListener("mousemove", handlePointerMove);
+    canvas.addEventListener("mouseleave", handlePointerLeave);
+    canvas.addEventListener("touchstart", handlePointerMove, { passive: true });
+    canvas.addEventListener("touchmove", handlePointerMove, { passive: true });
+
+    canvas.addEventListener("wheel", (evt) => {
+      if (!state.loaded || state.records.length === 0) return;
+      evt.preventDefault();
+      const span = state.endIdx - state.startIdx;
+      const delta = evt.deltaY < 0 ? -Math.max(1, Math.round(span * 0.15)) : Math.max(1, Math.round(span * 0.15));
+      setWindow(state.startIdx - delta, state.endIdx + delta);
+    }, { passive: false });
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.metric = btn.dataset.metric;
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        updateTitles();
+        renderChart();
+      });
+    });
+
+    btnRef25.addEventListener("click", () => {
+      state.showRef25 = !state.showRef25;
+      btnRef25.classList.toggle("active", state.showRef25);
+      btnRef25.setAttribute("aria-pressed", String(state.showRef25));
+      renderChart();
+    });
+
+    document.querySelectorAll(".preset-group .mini-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+
+    document.getElementById("btnZoomIn").addEventListener("click", () => {
+      const span = state.endIdx - state.startIdx;
+      if (span <= 3) return;
+      const step = Math.max(1, Math.floor(span * 0.2));
+      setWindow(state.startIdx + step, state.endIdx - step);
+    });
+
+    document.getElementById("btnZoomOut").addEventListener("click", () => {
+      const span = state.endIdx - state.startIdx;
+      const step = Math.max(1, Math.ceil(span * 0.25));
+      setWindow(state.startIdx - step, state.endIdx + step);
+    });
+
+    document.getElementById("btnResetZoom").addEventListener("click", () => {
+      applyPreset("2023-2026");
+    });
+
+    selStart.addEventListener("change", () => {
+      setWindow(Number(selStart.value), Number(selEnd.value));
+    });
+
+    selEnd.addEventListener("change", () => {
+      setWindow(Number(selStart.value), Number(selEnd.value));
+    });
+
+    rangeStart.addEventListener("input", () => {
+      const s = Number(rangeStart.value);
+      const e = Math.max(s + 2, Number(rangeEnd.value));
+      setWindow(s, Math.min(state.records.length - 1, e));
+    });
+
+    rangeEnd.addEventListener("input", () => {
+      const e = Number(rangeEnd.value);
+      const s = Math.min(e - 2, Number(rangeStart.value));
+      setWindow(Math.max(0, s), e);
+    });
+
+    window.addEventListener("resize", () => renderChart());
+
+    async function loadCsvOnly() {
+      setControlsEnabled(false);
+      setStatus("loading", "Cargando CSV…", "Solicitando ./ipc_lm.csv…");
+      renderChart();
+
+      try {
+        const url = `${CSV_URL}?v=${Date.now()}`;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) {
+          throw new Error(`No se pudo cargar ipc_lm.csv (HTTP ${resp.status})`);
+        }
+        const text = await resp.text();
+        const parsed = parseInflationCsv(text);
+        if (!parsed.length) {
+          throw new Error("El archivo ipc_lm.csv no contiene filas válidas de Año, Mes e Índice.");
+        }
+
+        state.records = parsed;
+        state.loaded = true;
+        state.errorMessage = "";
+        setControlsEnabled(true);
+        populateSelectors();
+        applyPreset("2023-2026");
+
+        const last = parsed[parsed.length - 1];
+        setStatus(
+          "live",
+          "CSV en vivo",
+          `ipc_lm.csv (${parsed.length} meses • Último dato: ${last.fullDate})`
+        );
+      } catch (err) {
+        state.records = [];
+        state.loaded = false;
+        state.errorMessage = err && err.message ? err.message : "Error al cargar ipc_lm.csv";
+        setControlsEnabled(false);
+        updateReadout(null);
+        setStatus("error", "Error de CSV", state.errorMessage);
+        renderChart();
+      }
+    }
+
+    loadCsvOnly();
+  </script>
+</body>
+</html>
